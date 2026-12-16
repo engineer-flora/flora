@@ -47,7 +47,7 @@ Evaluators judge whether a growth is good enough. Motivators say what pulls grow
 
 Evaluators and motivators are **genotype**: gardener-owned, versioned, and locked by hash. The growing mechanism may read them and be judged by them, but it never rewrites them.
 
-Steering is LLM-assisted within coded gates: the model chooses only from the allowed actions derived from the evaluator and candidate state, receives untrusted state as data (never instructions), and returns structured JSON. If the LLM is unavailable, invalid, or over budget, steering falls back to the coded policy; kernel limits and evaluator thresholds remain authoritative.
+Steering is a pluggable agentic unit inside coded gates: the engine owns evaluator thresholds, allowed actions, schema validation, budget lease/settle, and fallback, while a steering unit proposes choices from allowed actions. The current unit is a tournament: several proposals are generated through different motivator lenses, validated, then ranked by a judge; a one-shot LLM unit remains available via config, and stronger models or debate agents can replace it without changing the engine. State is passed as untrusted data (never instructions). `wait` is never offered as a choice; when no candidate remains, steering proposes the next shoot instead. A `propose` decision is handed straight to growth in the same cycle: the implementation step writes the candidate into the organism store (never into the frozen seed), probes it, evaluates it, and lignifies or abscises it before the cycle closes. Single fixed moves skip the LLM entirely. If the unit is unavailable, invalid, or over budget, steering falls back to the coded policy; kernel limits and evaluator thresholds remain authoritative.
 
 ## 2. Where the organism ends
 
@@ -56,8 +56,8 @@ The organism is the living body grown under this seed. Its boundary must stay ex
 | Layer | Belongs to | Examples |
 | --- | --- | --- |
 | **Mechanism** | Reusable physiology | `mechanism/runtime`, `mechanism/growth`, perception/steering/lifecycle, kernel budgets and snapshots |
-| **Seed** | Genotype | `seeds/flora/vision.md`, this note, `seed.json`, evaluators, candidate assets, thresholds |
-| **Organism** | The grown body | prototype instance, lignified modules, publishing/studio, social agents, finance agents, outputs, audience relationship |
+| **Seed** | Genotype | `seeds/flora/vision.md`, this note, `seed.json`, evaluators, thresholds — frozen and locked for a generation |
+| **Organism** | The grown body | prototype instance, candidate registry and source, lignified modules, publishing/studio, social agents, finance agents, outputs, audience relationship |
 | **Habitat** | Environment / soil | Bluesky, Medium, YouTube, Stripe, Ko-fi, Cloudflare, email, the open web, compute and donors |
 
 **Decision:** for the `flora` seed, operations are **organs of the organism**. Publishing is pollination, social is perception and nutrient exchange, finance is metabolism. They are not the mechanism, and the platforms they inhabit are not the body. Keep each organ modular so a future generic operations organism can be split out if it stops nourishing `flora`.
@@ -82,7 +82,7 @@ Start with one external loop and one supporting candidate:
 2. **Observed growth cycle on a schedule** — collect connectors, steer, spend a lease, publish, snapshot, repeat. This is the heartbeat.
 3. **First outward-facing candidate** — `public-digest`: turns accepted, provenance-tagged facts into a truthful public digest for the website/audience, with human oversight for irreversible posts.
 
-Do not add candidates that only read the organism's own state. Every candidate must name the external recipient and the signal it expects back.
+Candidates are phenotype, not genotype: they live in the organism's candidate store (`state/candidates/`) and are created by growth, never by editing `seed.json`. Do not grow candidates that only read the organism's own state. Every candidate must name the external recipient and the signal it expects back.
 
 ## 5. How we measure flourishing
 

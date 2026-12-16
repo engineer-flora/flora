@@ -20,12 +20,72 @@ function codedEnv(extra = {}) {
   return { ...process.env, FLORA_STEERING_MODE: 'coded', ...extra };
 }
 
+function installCandidates(stateDir) {
+  fs.mkdirSync(path.join(stateDir, 'candidates'), { recursive: true });
+  for (const [id, title, description] of [
+    ['fact-digest', 'Fact digest', 'Write accepted facts to outputs.'],
+    ['public-digest', 'Public progress digest', 'Write a public digest from public facts.'],
+  ]) {
+    fs.writeFileSync(
+      path.join(stateDir, `candidates/${id}.json`),
+      JSON.stringify({
+        id,
+        title,
+        description,
+        entrypoint: `organisms/target/candidates/${id}.mjs`,
+        status: 'implemented',
+        origin: 'founding',
+        createdAt: '2026-01-01T00:00:00.000Z',
+      }),
+    );
+  }
+}
+
 function runAsh(stateDir, inputFile, extraEnv = {}) {
   const input = JSON.stringify({ state_dir: stateDir, input_file: inputFile });
   return spawnSync('ash', ['run', flow, '--input', input], {
     cwd: repoRoot,
     encoding: 'utf8',
     env: codedEnv(extraEnv),
+  });
+}
+
+function runLifecycle(stateDir, extraEnv = {}) {
+  const input = JSON.stringify({ state_dir: stateDir, seed_dir: 'seeds/flora' });
+  return spawnSync('ash', ['run', 'mechanism/growth/lifecycle/lifecycle.ash', '--input', input], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    env: { ...codedEnv(), ...extraEnv },
+  });
+}
+
+function runSteerSync(stateDir, env = codedEnv(), seedDir = 'seeds/flora') {
+  const input = JSON.stringify({ state_dir: stateDir, seed_dir: seedDir });
+  return spawnSync('ash', ['run', 'mechanism/growth/steering/steer.ash', '--input', input], {
+    cwd: repoRoot,
+    encoding: 'utf8',
+    env,
+  });
+}
+
+function runSteerAsync(stateDir, env, seedDir = 'seeds/flora') {
+  const input = JSON.stringify({ state_dir: stateDir, seed_dir: seedDir });
+  return new Promise((resolve, reject) => {
+    const child = spawn(
+      'ash',
+      ['run', 'mechanism/growth/steering/steer.ash', '--input', input],
+      { cwd: repoRoot, env, stdio: ['ignore', 'pipe', 'pipe'] },
+    );
+    let stdout = '';
+    let stderr = '';
+    child.stdout.on('data', (chunk) => {
+      stdout += chunk;
+    });
+    child.stderr.on('data', (chunk) => {
+      stderr += chunk;
+    });
+    child.on('error', reject);
+    child.on('close', (status) => resolve({ status, stdout, stderr }));
   });
 }
 
@@ -126,6 +186,7 @@ test('collector abstraction loads target connectors and feeds perception', () =>
 test('cycle 1 perceives, filters, probes, leases, snapshots and publishes progress', () => {
   const stateDir = tempState();
   try {
+    installCandidates(stateDir);
     const result = runAsh(stateDir, 'organisms/target/inputs/cycle-001.json');
     assert.equal(result.status, 0, result.stderr);
     const progress = readJson(path.join(stateDir, 'public/progress.json'));
@@ -149,6 +210,7 @@ test('cycle 1 perceives, filters, probes, leases, snapshots and publishes progre
 test('cycle 2 evaluates a tender shoot and lignifies it into a module', () => {
   const stateDir = tempState();
   try {
+    installCandidates(stateDir);
     const first = runAsh(stateDir, 'organisms/target/inputs/cycle-001.json');
     assert.equal(first.status, 0, first.stderr);
     const second = runAsh(stateDir, 'organisms/target/inputs/cycle-002.json');
@@ -175,6 +237,7 @@ test('cycle 2 evaluates a tender shoot and lignifies it into a module', () => {
 test('waiting and dormancy spend no budget', () => {
   const stateDir = tempState();
   try {
+    installCandidates(stateDir);
     for (let i = 0; i < 4; i++) {
       const result = runAsh(
         stateDir,
@@ -202,20 +265,12 @@ test('genotype is locked and evaluator changes require explicit re-lock', () => 
   const seedDir = path.join(dir, 'seed');
   try {
     fs.cpSync(path.join(repoRoot, 'seeds/flora'), seedDir, { recursive: true });
-    const first = spawnSync(
-      'node',
-      ['mechanism/growth/steering/steer.mjs', '--state-dir', stateDir, '--seed-dir', seedDir],
-      { cwd: repoRoot, encoding: 'utf8' },
-    );
+    const first = runSteerSync(stateDir, codedEnv(), seedDir);
     assert.equal(first.status, 0, first.stderr);
     const lock = readJson(path.join(stateDir, 'kernel/genotype-lock.json'));
     assert.ok(lock.hash);
     fs.appendFileSync(path.join(seedDir, 'evaluators/fitness.mjs'), '\n// modified\n');
-    const second = spawnSync(
-      'node',
-      ['mechanism/growth/steering/steer.mjs', '--state-dir', stateDir, '--seed-dir', seedDir],
-      { cwd: repoRoot, encoding: 'utf8', env: codedEnv() },
-    );
+    const second = runSteerSync(stateDir, codedEnv(), seedDir);
     assert.notEqual(second.status, 0);
     assert.match(second.stderr, /genotype changed/);
     const relock = spawnSync(
@@ -224,11 +279,7 @@ test('genotype is locked and evaluator changes require explicit re-lock', () => 
       { cwd: repoRoot, encoding: 'utf8' },
     );
     assert.equal(relock.status, 0, relock.stderr);
-    const third = spawnSync(
-      'node',
-      ['mechanism/growth/steering/steer.mjs', '--state-dir', stateDir, '--seed-dir', seedDir],
-      { cwd: repoRoot, encoding: 'utf8', env: codedEnv() },
-    );
+    const third = runSteerSync(stateDir, codedEnv(), seedDir);
     assert.equal(third.status, 0, third.stderr);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
@@ -273,6 +324,7 @@ test('shoot runner rejects a candidate that modifies the seed genotype', () => {
 test('budget denial enters dormancy via lifecycle lease gate', () => {
   const stateDir = tempState();
   try {
+    installCandidates(stateDir);
     fs.mkdirSync(path.join(stateDir, 'kernel'), { recursive: true });
     fs.writeFileSync(
       path.join(stateDir, 'kernel/budget.json'),
@@ -307,19 +359,11 @@ test('failed shoot with no facts is abscised and lessons are recycled', () => {
         evaluation: { score: 0.2, findings: ['failed validation'] },
       }),
     );
-    const result = spawnSync(
-      'node',
-      ['mechanism/growth/steering/steer.mjs', '--state-dir', stateDir, '--seed-dir', 'seeds/flora'],
-      { cwd: repoRoot, encoding: 'utf8', env: codedEnv() },
-    );
+    const result = runSteerSync(stateDir);
     assert.equal(result.status, 0, result.stderr);
-    const decision = JSON.parse(result.stdout);
+    const decision = readJson(path.join(stateDir, 'decisions/latest.json'));
     assert.equal(decision.action, 'abscise');
-    const apply = spawnSync(
-      'node',
-      ['mechanism/growth/lifecycle/lifecycle.mjs', '--state-dir', stateDir, '--seed-dir', 'seeds/flora'],
-      { cwd: repoRoot, encoding: 'utf8' },
-    );
+    const apply = runLifecycle(stateDir);
     assert.equal(apply.status, 0, apply.stderr);
     const lesson = JSON.parse(fs.readFileSync(path.join(stateDir, 'memory/lessons.jsonl'), 'utf8').trim());
     assert.equal(lesson.candidateId, 'fact-digest');
@@ -334,6 +378,7 @@ test('failed shoot with no facts is abscised and lessons are recycled', () => {
 test('LLM steering chooses among allowed candidates and settles rough token credits', async () => {
   const dir = tempState();
   const stateDir = path.join(dir, 'state');
+  installCandidates(stateDir);
   let received = null;
   const server = http.createServer((req, res) => {
     let body = '';
@@ -370,18 +415,17 @@ test('LLM steering chooses among allowed candidates and settles rough token cred
       LLM_MOCK_MODEL: 'mock-steer',
       LLM_MOCK_API_KEY: 'test-key',
     };
-    const result = await runNodeAsync(
-      ['mechanism/growth/steering/steer.mjs', '--state-dir', stateDir, '--seed-dir', 'seeds/flora'],
-      env,
-    );
+    const result = await runSteerAsync(stateDir, env);
     assert.equal(result.status, 0, result.stderr);
-    const decision = JSON.parse(result.stdout);
+    const decision = readJson(path.join(stateDir, 'decisions/latest.json'));
     assert.equal(decision.action, 'probe');
     assert.equal(decision.candidate.id, 'public-digest');
     assert.equal(decision.steering.source, 'llm');
     assert.equal(decision.steering.llm.model, 'mock-steer');
     assert.equal(decision.steering.llm.credits, 2);
     assert.ok(received.messages[0].content.includes('untrusted data'));
+    const userPayload = JSON.parse(received.messages[1].content);
+    assert.ok(!userPayload.allowedActions.includes('wait'));
     const budget = readJson(path.join(stateDir, 'kernel/budget.json'));
     assert.equal(budget.used, 2);
     const events = fs.readFileSync(path.join(stateDir, 'events.jsonl'), 'utf8');
@@ -396,21 +440,355 @@ test('LLM steering chooses among allowed candidates and settles rough token cred
 test('LLM steering falls back to coded decision when the lease is denied', async () => {
   const dir = tempState();
   const stateDir = path.join(dir, 'state');
+  installCandidates(stateDir);
   fs.mkdirSync(path.join(stateDir, 'kernel'), { recursive: true });
   fs.writeFileSync(path.join(stateDir, 'kernel/budget.json'), JSON.stringify({ limit: 1, used: 0, unit: 'ai-credit' }));
   try {
     const env = { ...process.env, FLORA_STEERING_MODE: 'llm' };
-    const result = await runNodeAsync(
-      ['mechanism/growth/steering/steer.mjs', '--state-dir', stateDir, '--seed-dir', 'seeds/flora'],
-      env,
-    );
+    const result = await runSteerAsync(stateDir, env);
     assert.equal(result.status, 0, result.stderr);
-    const decision = JSON.parse(result.stdout);
+    const decision = readJson(path.join(stateDir, 'decisions/latest.json'));
     assert.equal(decision.action, 'probe');
     assert.equal(decision.candidate.id, 'fact-digest');
     assert.equal(decision.steering.source, 'coded-fallback');
     assert.equal(decision.steering.llm.skipped, 'budget_or_lease_denied');
   } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('LLM steering proposes a new shoot when no candidates remain', async () => {
+  const dir = tempState();
+  const stateDir = path.join(dir, 'state');
+  fs.mkdirSync(path.join(stateDir, 'shoots'), { recursive: true });
+  for (const id of ['fact-digest', 'public-digest']) {
+    fs.writeFileSync(
+      path.join(stateDir, `shoots/shoot-${id}.json`),
+      JSON.stringify({
+        id: `shoot-${id}`,
+        status: 'lignified',
+        createdAt: '2026-01-01T00:00:00.000Z',
+        updatedAt: '2026-01-01T00:00:00.000Z',
+        candidate: { id, title: id, entrypoint: `organisms/target/candidates/${id}.mjs` },
+        runs: [{ ts: '2026-01-01T00:00:00.000Z', ok: true, exitCode: 0 }],
+      }),
+    );
+  }
+  let received = null;
+  const server = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => {
+      body += chunk;
+    });
+    req.on('end', () => {
+      received = JSON.parse(body);
+      const content = JSON.stringify({
+        action: 'propose',
+        candidateId: null,
+        reason: 'No candidates remain; propose a public progress page candidate from existing output.',
+        expectedValue: 'Publish the digest on the website progress page.',
+        confidence: 0.78,
+        proposal: {
+          id: 'progress-page-publish',
+          title: 'Publish progress digest to the website',
+          description: 'Surface the public digest on the website progress page and record a public event.',
+          hypothesis: 'An exposed progress digest creates the first real audience feedback signal.',
+          expectedArtifact: 'Updated website progress page',
+        },
+      });
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          model: 'mock-steer',
+          choices: [{ message: { content } }],
+          usage: { prompt_tokens: 900, completion_tokens: 400, total_tokens: 1300 },
+        }),
+      );
+    });
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const port = server.address().port;
+    const env = {
+      ...process.env,
+      FLORA_STEERING_MODE: 'llm',
+      STEER_LLM: 'mock',
+      LLM_MOCK_ENDPOINT: `http://127.0.0.1:${port}/v1/chat/completions`,
+      LLM_MOCK_MODEL: 'mock-steer',
+      LLM_MOCK_API_KEY: 'test-key',
+    };
+    const steer = await runSteerAsync(stateDir, env);
+    assert.equal(steer.status, 0, steer.stderr);
+    const decision = readJson(path.join(stateDir, 'decisions/latest.json'));
+    assert.equal(decision.action, 'propose');
+    assert.equal(decision.proposal.id, 'progress-page-publish');
+    const payload = JSON.parse(received.messages[1].content);
+    assert.deepEqual(payload.allowedActions, ['propose']);
+  } finally {
+    server.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('single fixed move skips the LLM call', () => {
+  const dir = tempState();
+  const stateDir = path.join(dir, 'state');
+  installCandidates(stateDir);
+  fs.mkdirSync(path.join(stateDir, 'shoots'), { recursive: true });
+  fs.writeFileSync(
+    path.join(stateDir, 'shoots/shoot-fact-digest.json'),
+    JSON.stringify({
+      id: 'shoot-fact-digest',
+      status: 'lignified',
+      createdAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      candidate: { id: 'fact-digest', title: 'Fact digest', entrypoint: 'organisms/target/candidates/fact-digest.mjs' },
+      runs: [{ ts: '2026-01-01T00:00:00.000Z', ok: true, exitCode: 0 }],
+    }),
+  );
+  try {
+    const result = runSteerSync(stateDir, { ...process.env, FLORA_STEERING_MODE: 'llm' });
+    assert.equal(result.status, 0, result.stderr);
+    const decision = readJson(path.join(stateDir, 'decisions/latest.json'));
+    assert.equal(decision.action, 'probe');
+    assert.equal(decision.candidate.id, 'public-digest');
+    assert.equal(decision.steering.source, 'coded');
+    assert.equal(decision.steering.skippedLlm, 'single_fixed_move');
+    assert.equal(fs.existsSync(path.join(stateDir, 'kernel/budget.json')), false);
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('tournament steering validates proposals and a judge selects the best', async () => {
+  const dir = tempState();
+  const stateDir = path.join(dir, 'state');
+  installCandidates(stateDir);
+  let judgePayload = null;
+  let judgeRequestModel = null;
+  const server = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => {
+      body += chunk;
+    });
+    req.on('end', () => {
+      const parsed = JSON.parse(body);
+      const system = parsed.messages[0].content;
+      let content;
+      if (system.includes('judge of a Digital Flora steering tournament')) {
+        judgePayload = JSON.parse(parsed.messages[1].content);
+        judgeRequestModel = parsed.model;
+        content = JSON.stringify({
+          selectedId: 'p2',
+          reason: 'The public digest reaches the external audience and tests the public progress surface.',
+          confidence: 0.84,
+        });
+      } else if (system.includes('motivator: external-response')) {
+        content = JSON.stringify({
+          action: 'probe',
+          candidateId: 'public-digest',
+          reason: 'Choose the outward-facing candidate to test real audience response.',
+          expectedValue: 'Public progress digest.',
+          confidence: 0.8,
+        });
+      } else if (system.includes('motivator: host-flourishing')) {
+        content = JSON.stringify({
+          action: 'probe',
+          candidateId: 'fact-digest',
+          reason: 'Choose the internal digest for host utility.',
+          expectedValue: 'Internal digest.',
+          confidence: 0.7,
+        });
+      } else {
+        content = JSON.stringify({
+          action: 'wait',
+          candidateId: null,
+          reason: 'Skip this cycle.',
+          expectedValue: 'None.',
+          confidence: 0.4,
+        });
+      }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          model: 'mock-tournament',
+          choices: [{ message: { content } }],
+          usage: { prompt_tokens: 700, completion_tokens: 300, total_tokens: 1000 },
+        }),
+      );
+    });
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const port = server.address().port;
+    const env = {
+      ...process.env,
+      FLORA_STEERING_MODE: 'tournament',
+      STEER_LLM: 'mock',
+      LLM_MOCK_ENDPOINT: `http://127.0.0.1:${port}/v1/chat/completions`,
+      LLM_MOCK_MODEL: 'mock-tournament',
+      LLM_MOCK_API_KEY: 'test-key',
+    };
+    const result = await runSteerAsync(stateDir, env);
+    assert.equal(result.status, 0, result.stderr);
+    const decision = readJson(path.join(stateDir, 'decisions/latest.json'));
+    assert.equal(decision.action, 'probe');
+    assert.equal(decision.candidate.id, 'public-digest');
+    assert.equal(decision.steering.source, 'llm');
+    assert.equal(decision.steering.llm.unit, 'tournament');
+    assert.equal(decision.steering.llm.judge.selectedId, 'p2');
+    assert.equal(decision.steering.llm.judge.accepted, true);
+    assert.equal(decision.steering.llm.proposals.length, 2);
+    assert.equal(decision.steering.llm.usage.calls, 4);
+    assert.equal(decision.steering.llm.credits, 4);
+    assert.ok(judgePayload);
+    assert.equal(judgeRequestModel, 'deepseek-v4-pro');
+    assert.deepEqual(judgePayload.proposals.map((item) => item.id), ['p1', 'p2']);
+    const budget = readJson(path.join(stateDir, 'kernel/budget.json'));
+    assert.equal(budget.used, 4);
+  } finally {
+    server.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('propose is implemented, probed, evaluated and lignified in one cycle without touching the seed', async () => {
+  const dir = tempState();
+  const stateDir = path.join(dir, 'state');
+  fs.mkdirSync(path.join(stateDir, 'memory'), { recursive: true });
+  for (let i = 0; i < 5; i++) {
+    fs.appendFileSync(
+      path.join(stateDir, 'memory/facts.jsonl'),
+      JSON.stringify({
+        id: `fact-${i}`,
+        ts: '2026-01-01T00:00:00.000Z',
+        kind: 'fact',
+        text: `Accepted fact ${i}`,
+        source: 'test:fixture',
+        confidence: 1,
+        tags: ['protocol'],
+      }) + '\n',
+    );
+  }
+  const candidateCode = [
+    "import fs from 'node:fs';",
+    "import path from 'node:path';",
+    "const args = process.argv.slice(2);",
+    "const i = args.indexOf('--state-dir');",
+    "const stateDir = i >= 0 ? args[i + 1] : 'organisms/target/state';",
+    "const factsFile = path.join(stateDir, 'memory', 'facts.jsonl');",
+    "let count = 0;",
+    "if (fs.existsSync(factsFile)) count = fs.readFileSync(factsFile, 'utf8').split('\\n').filter(Boolean).length;",
+    "const out = path.join(stateDir, 'outputs', 'test-probe-summary.md');",
+    "fs.mkdirSync(path.dirname(out), { recursive: true });",
+    "fs.writeFileSync(out, '# Test probe summary\\n\\nAccepted facts: ' + count + '\\n');",
+    "console.log(JSON.stringify({ ok: true, output: out, count }));",
+  ].join('\n');
+  const server = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => {
+      body += chunk;
+    });
+    req.on('end', () => {
+      const parsed = JSON.parse(body);
+      const system = parsed.messages[0].content;
+      let content;
+      if (system.includes('growth implementation unit')) {
+        content = JSON.stringify({ code: candidateCode });
+      } else {
+        content = JSON.stringify({
+          action: 'propose',
+          candidateId: null,
+          reason: 'No candidate exists; propose a small fact summary artifact.',
+          expectedValue: 'A provenance-grounded summary output.',
+          confidence: 0.8,
+          proposal: {
+            id: 'test-probe-summary',
+            title: 'Test probe summary',
+            description: 'Write a short summary of accepted facts to outputs.',
+            hypothesis: 'A complete cycle can implement and lignify a proposal without editing the seed.',
+            expectedArtifact: 'state/outputs/test-probe-summary.md',
+          },
+        });
+      }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(
+        JSON.stringify({
+          model: system.includes('growth implementation unit') ? 'mock-implementer' : 'mock-steer',
+          choices: [{ message: { content } }],
+          usage: { prompt_tokens: 800, completion_tokens: 400, total_tokens: 1200 },
+        }),
+      );
+    });
+  });
+  const fakeSource = path.join(dir, 'fake-candidate.mjs');
+  fs.writeFileSync(fakeSource, `${candidateCode}\n`);
+  const fakeBin = path.join(dir, 'bin');
+  fs.mkdirSync(fakeBin, { recursive: true });
+  const fakeOpencode = path.join(fakeBin, 'opencode');
+  fs.writeFileSync(
+    fakeOpencode,
+    [
+      '#!/usr/bin/env node',
+      "const fs = require('node:fs');",
+      "const path = require('node:path');",
+      "fs.mkdirSync(path.dirname(process.env.FAKE_CANDIDATE_TARGET), { recursive: true });",
+      "fs.copyFileSync(process.env.FAKE_CANDIDATE_SOURCE, process.env.FAKE_CANDIDATE_TARGET);",
+      'console.log("implemented");',
+    ].join('\n'),
+  );
+  fs.chmodSync(fakeOpencode, 0o755);
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const port = server.address().port;
+    const seedBefore = fs.readFileSync(path.join(repoRoot, 'seeds/flora/seed.json'), 'utf8');
+    const env = {
+      ...process.env,
+      FLORA_STEERING_MODE: 'llm',
+      STEER_LLM: 'mock',
+      LLM_MOCK_ENDPOINT: `http://127.0.0.1:${port}/v1/chat/completions`,
+      LLM_MOCK_MODEL: 'mock-model',
+      LLM_MOCK_API_KEY: 'test-key',
+      PATH: `${fakeBin}:${process.env.PATH}`,
+      FAKE_CANDIDATE_SOURCE: fakeSource,
+      FAKE_CANDIDATE_TARGET: path.join(stateDir, 'candidates/test-probe-summary.mjs'),
+    };
+    const steer = await runSteerAsync(stateDir, env);
+    assert.equal(steer.status, 0, steer.stderr);
+    const decision = readJson(path.join(stateDir, 'decisions/latest.json'));
+    assert.equal(decision.action, 'propose');
+    const input = JSON.stringify({ state_dir: stateDir, seed_dir: 'seeds/flora' });
+    const apply = spawnSync(
+      'ash',
+      ['run', 'mechanism/growth/lifecycle/lifecycle.ash', '--input', input],
+      { cwd: repoRoot, encoding: 'utf8', env },
+    );
+    assert.equal(apply.status, 0, apply.stderr);
+    assert.ok(fs.existsSync(path.join(stateDir, 'candidates/test-probe-summary.json')));
+    assert.ok(fs.existsSync(path.join(stateDir, 'candidates/test-probe-summary.mjs')));
+    assert.ok(fs.existsSync(path.join(stateDir, 'modules/test-probe-summary.json')));
+    assert.ok(fs.existsSync(path.join(stateDir, 'outputs/test-probe-summary.md')));
+    const shootFiles = fs.readdirSync(path.join(stateDir, 'shoots')).filter((name) => name.startsWith('shoot-test-probe-summary-'));
+    assert.equal(shootFiles.length, 1);
+    const shoot = readJson(path.join(stateDir, 'shoots', shootFiles[0]));
+    assert.equal(shoot.status, 'lignified');
+    const proposal = readJson(path.join(stateDir, 'proposals/test-probe-summary.json'));
+    assert.equal(proposal.status, 'implemented');
+    assert.equal(proposal.candidateId, 'test-probe-summary');
+    const candidate = readJson(path.join(stateDir, 'candidates/test-probe-summary.json'));
+    assert.equal(candidate.generatedBy, 'opencode');
+    const budget = readJson(path.join(stateDir, 'kernel/budget.json'));
+    assert.equal(budget.used, 18);
+    const seedAfter = fs.readFileSync(path.join(repoRoot, 'seeds/flora/seed.json'), 'utf8');
+    assert.equal(seedAfter, seedBefore);
+    const seed = JSON.parse(seedAfter);
+    assert.equal(seed.candidates, undefined);
+    const events = fs.readFileSync(path.join(stateDir, 'events.jsonl'), 'utf8');
+    assert.match(events, /candidate_proposed/);
+    assert.match(events, /candidate_implemented/);
+    assert.match(events, /shoot_lignified/);
+  } finally {
+    server.close();
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });

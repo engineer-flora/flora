@@ -2,7 +2,7 @@
 
 `01-growth-cycle.ash` runs one fixture-input growth cycle. `02-observed-growth-cycle.ash` first collects live signals through the perception connector abstraction (`organisms/target/connectors/manifest.json`) and then runs the same cycle.
 
-These are orchestration shells using the Ash language. They call the mechanism primitives; they do not own sandboxing, memory, or facts.
+These are orchestration shells using the Ash language. Ash is the orchestration skeleton at every level: runners compose stage flows, `lifecycle.ash` owns action branching and growth transitions, and `implement.ash` owns the opencode implementation task. Node scripts are leaf commands (deterministic state I/O, kernel calls, evaluation, prompt preparation, finalization). The Ash entrypoints are executable (`#!/usr/bin/env ash`).
 
 ## Run
 
@@ -34,28 +34,33 @@ It runs `collect.mjs` (loads connector manifest from the organism target), write
 0. `collect-step` (observed flow only) → `mechanism/growth/perception/collect.mjs` with target connectors
 1. `perceive-step` → `mechanism/growth/perception/perceive.mjs`
    - filters fact vs inference, writes append-only event log + memory
-2. `steer-step` → `mechanism/growth/steering/steer.mjs`
-   - runs seed evaluator, derives allowed actions, asks LLM steering (reserving/settling AI credits) with coded fallback, chooses `probe | run | lignify | abscise | wait`
-3. `cycle-step` → `mechanism/growth/lifecycle/lifecycle.mjs`
-   - active actions request a rough AI-credit lease from `mechanism/runtime/kernel.mjs` when action estimates are non-zero; wait/dormancy spend nothing
-   - on budget denial lifecycle records `budget-denied` dormancy; Ash falls back to `dormant-step` only on step failure/timeout
-   - lifecycle applies probe/run/lignify/abscise/wait
+2. `steer(state_dir, seed_dir)` → imported `mechanism/growth/steering/steer.ash` flow
+   - `steer.ash` verifies the frozen seed, inspects/evaluates the active shoot, owns threshold branching and allowed actions, and decides whether an LLM steering unit is needed
+   - the steering unit (one-shot LLM or proposal tournament) is invoked as a leaf command only for real choices; coded/`wait` fallback remains in Ash
+3. `lifecycle(state_dir, seed_dir)` → imported `mechanism/growth/lifecycle/lifecycle.ash` flow
+   - `lifecycle.ash` branches on the decision (`when decision.action`) and calls leaf action commands
+   - active actions request a rough AI-credit lease from `mechanism/runtime/kernel.mjs`; wait/dormancy spend nothing
+   - on budget denial lifecycle records `budget-denied` dormancy inside the flow
+   - `propose` calls the imported `implement(state_dir, seed_dir)` Ash flow (`implementation/implement.ash`), which prepares the task, runs `opencode` through an Ash `task`/`agent`, re-verifies the genotype, and finalizes the candidate; lifecycle then probes, evaluates, and lignifies/abscises in the same cycle
 4. `snapshot-step` → `mechanism/runtime/kernel.mjs snapshot`
 5. `progress-step` → `mechanism/growth/runners/progress.mjs`
    - writes `state/public/progress.json` (intended input for the website live progress feed)
 
 ## Boundaries (keep these when extending)
 
-- **Ash** stays flow orchestration (order, fallback, retries, telemetry/checkpoint).
+- **Ash** is the orchestration skeleton (sequence, choice, loops, fallback, retries, telemetry/checkpoint) at every level. Mjs/python/shell are leaf commands only.
+- **Steering units** (`steering/units/*.mjs`) are pluggable leaf strategy commands; steering flow, thresholds, candidate choice, fallback and decision recording live in `steering/steer.ash`.
+- **Leaf scripts** live in `lifecycle/actions/`, `steering/actions/`, `implementation/prepare.mjs`/`finalize.mjs`, plus perception/kernel/evaluator commands.
 - **Kernel** (`mechanism/runtime`) owns budget leases, snapshots/rollback, sandbox runner limits.
 - **Growth** owns perception, steering, lifecycle transitions.
-- **Seed** (`seeds/flora`) owns intent, thresholds, evaluators, and candidate assets.
+- **Seed** (`seeds/flora`) owns intent, thresholds, and evaluators; it is frozen genotype and never mutated by growth.
+- **Organism** owns candidates, shoots, modules, proposals, and state under `organisms/target/state/`.
 - **State** lives outside Ash (`organisms/target/state`, gitignored) with an append-only event log.
 
 ## Extension points
 
 - Replace/add seed evaluators under `seeds/flora/evaluators/` (JSON score + findings contract).
-- Add candidates in `seeds/flora/seed.json` + `seeds/flora/assets/candidates/`.
+- Candidates are created in the organism (`state/candidates/`): either founding organism candidates or candidates implemented from steering `propose` decisions in the same cycle.
 - Swap `runners/local/run-shoot.mjs` for a sandboxed/container runner later without touching the flow.
 - Add more Ash `code` steps/fallbacks around the same scripts (retries, evaluation loops, checkpoints).
 - Add memory/context layers that read `state/events.jsonl`, `state/memory/facts.jsonl`, and `state/memory/inferences.jsonl`.

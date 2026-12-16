@@ -29,6 +29,10 @@ const moduleFiles = fs.existsSync(p.modules)
   ? fs.readdirSync(p.modules).filter((name) => name.endsWith('.json'))
   : [];
 const modules = moduleFiles.map((name) => readJson(path.join(p.modules, name))).filter(Boolean);
+const proposalFiles = fs.existsSync(p.proposals)
+  ? fs.readdirSync(p.proposals).filter((name) => name.endsWith('.json'))
+  : [];
+const proposals = proposalFiles.map((name) => readJson(path.join(p.proposals, name))).filter(Boolean);
 const latestDecision = readJson(path.join(p.decisions, 'latest.json'), null);
 
 const summary = {
@@ -50,6 +54,10 @@ const summary = {
     total: modules.length,
     active: modules.filter((module) => module.status === 'lignified').length,
     ids: modules.map((module) => module.id),
+  },
+  proposals: {
+    total: proposals.length,
+    ids: proposals.map((proposal) => proposal.id),
   },
   budget: {
     limit: Number(budget.limit || 0),

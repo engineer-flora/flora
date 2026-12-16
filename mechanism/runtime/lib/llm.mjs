@@ -74,34 +74,70 @@ export async function completeJson(config, { system, user, maxTokens = 600, temp
   if (config.endpoint.includes('openrouter')) {
     body.reasoning = { enabled: false };
   }
+  let lastError = null;
   for (let attempt = 0; attempt < 3; attempt++) {
-    const res = await fetch(config.endpoint, {
-      method: 'POST',
-      headers: {
-        'content-type': 'application/json',
-        ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}),
-      },
-      body: JSON.stringify(body),
-      signal: AbortSignal.timeout(60000),
-    });
-    if ((res.status === 429 || res.status >= 500) && attempt < 2) {
-      await new Promise((resolve) => setTimeout(resolve, Math.min(1500 * 2 ** attempt, 8000)));
-      continue;
+    let res;
+    let raw;
+    try {
+      res = await fetch(config.endpoint, {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/json',
+          ...(config.apiKey ? { Authorization: `Bearer ${config.apiKey}` } : {}),
+        },
+        body: JSON.stringify(body),
+      });
+      if ((res.status === 429 || res.status >= 500) && attempt < 2) {
+        await new Promise((resolve) => setTimeout(resolve, Math.min(2000 * 2 ** attempt, 10000)));
+        continue;
+      }
+      raw = await res.text();
+    } catch (error) {
+      lastError = error;
+      if (attempt < 2) {
+        await new Promise((resolve) => setTimeout(resolve, Math.min(2000 * 2 ** attempt, 10000)));
+        continue;
+      }
+      throw error;
     }
-    const raw = await res.text();
     if (!res.ok) throw new Error(`LLM HTTP ${res.status}: ${raw.slice(0, 300)}`);
     const data = JSON.parse(raw);
     const content = data?.choices?.[0]?.message?.content;
-    if (!content) throw new Error(`LLM returned no content: ${raw.slice(0, 200)}`);
+    if (!content) {
+      lastError = new Error(`LLM returned no content: ${raw.slice(0, 200)}`);
+      if (attempt < 2) {
+        await new Promise((resolve) => setTimeout(resolve, Math.min(2000 * 2 ** attempt, 10000)));
+        continue;
+      }
+      throw lastError;
+    }
     return {
       json: JSON.parse(stripFences(content)),
       usage: data.usage || null,
       model: data.model || config.model,
     };
   }
-  throw new Error('LLM request failed after retries');
+  throw lastError || new Error('LLM request failed after retries');
 }
 
 export function roughTokenCount(text) {
   return Math.max(1, Math.ceil(String(text || '').length / 4));
+}
+
+export function normalizeUsage(usage, promptText = '', outputText = '') {
+  const promptTokens =
+    Number(usage?.prompt_tokens ?? usage?.input_tokens ?? 0) || roughTokenCount(promptText);
+  const completionTokens =
+    Number(usage?.completion_tokens ?? usage?.output_tokens ?? 0) || roughTokenCount(outputText);
+  const totalTokens = Number(usage?.total_tokens ?? 0) || promptTokens + completionTokens;
+  return { promptTokens, completionTokens, totalTokens };
+}
+
+export function addUsage(a, b) {
+  return {
+    promptTokens: (a?.promptTokens || 0) + (b?.promptTokens || 0),
+    completionTokens: (a?.completionTokens || 0) + (b?.completionTokens || 0),
+    totalTokens: (a?.totalTokens || 0) + (b?.totalTokens || 0),
+    calls: (a?.calls || 0) + (b?.calls || 0),
+  };
 }

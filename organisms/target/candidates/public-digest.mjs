@@ -7,7 +7,7 @@ import {
   nowIso,
   parseArgs,
   readJsonl,
-} from '../../../../mechanism/runtime/lib/store.mjs';
+} from '../../../mechanism/runtime/lib/store.mjs';
 
 const { args } = parseArgs();
 const stateDir = args['state-dir'] || 'organisms/target/state';

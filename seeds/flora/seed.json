@@ -11,10 +11,11 @@
       "probe": 2,
       "run": 2,
       "lignify": 0,
-      "abscise": 0
+      "abscise": 0,
+      "propose": 16
     },
     "steering": {
-      "estimate_credits": 8
+      "estimate_credits": 16
     }
   },
   "sunlight": {
@@ -61,25 +62,19 @@
     "abscise": 0.35,
     "min_runs": 1
   },
-  "candidates": [
-    {
-      "id": "fact-digest",
-      "title": "Fact digest",
-      "description": "Write a concise digest of accepted facts into the organism's outputs.",
-      "entrypoint": "seeds/flora/assets/candidates/fact-digest.mjs"
-    },
-    {
-      "id": "public-digest",
-      "title": "Public progress digest",
-      "description": "Write a truthful public digest from accepted, provenance-tagged facts for the website and audience.",
-      "entrypoint": "seeds/flora/assets/candidates/public-digest.mjs"
-    }
-  ],
   "steering": {
-    "mode": "llm",
+    "mode": "tournament",
     "llm_profile": "deepseek",
     "max_tokens": 600,
     "temperature": 0.2,
-    "credit_estimate": 8
+    "credit_estimate": 8,
+    "tournament": {
+      "proposers": 3,
+      "proposer_temperature": 0.6,
+      "proposer_max_tokens": 450,
+      "judge_temperature": 0.1,
+      "judge_max_tokens": 8000,
+      "judge_model": "deepseek-v4-pro"
+    }
   }
 }
