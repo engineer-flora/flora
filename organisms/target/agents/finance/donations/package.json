@@ -1,0 +1,12 @@
+{
+  "name": "flora-donations",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.173.1"
+  }
+}

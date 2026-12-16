@@ -140,6 +140,20 @@
 .prose th {
   background: var(--color-paper-deep);
 }
+.prose .mermaid {
+  margin: 1.75rem 0;
+  padding: 1rem;
+  border: 1px solid var(--color-line);
+  border-radius: 0.75rem;
+  background: var(--color-card);
+  overflow-x: auto;
+}
+.prose .mermaid svg {
+  display: block;
+  max-width: none;
+  height: auto;
+  margin: 0 auto;
+}
 .prose pre {
   background: #1d281e;
   color: #e6ecd9;

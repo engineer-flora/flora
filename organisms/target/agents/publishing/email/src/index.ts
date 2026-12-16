@@ -25,11 +25,15 @@ interface StoredEmail {
   read: boolean;
 }
 
-const SUPPORT_ADDRESS = 'support@flora.sarl';
+const ALLOWED_ADDRESSES = new Set([
+  'support@flora.sarl',
+  'hello@flora.sarl',
+  'social@flora.sarl',
+]);
 
 export default {
   async email(message, env, ctx) {
-    if (message.to.toLowerCase() !== SUPPORT_ADDRESS) {
+    if (!ALLOWED_ADDRESSES.has(message.to.toLowerCase())) {
       message.setReject(`This mailbox does not accept mail for ${message.to}`);
       return;
     }

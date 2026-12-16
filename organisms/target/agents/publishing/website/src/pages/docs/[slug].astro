@@ -31,3 +31,51 @@ const title = entry.body?.match(/^#\s+(.+)$/m)?.[1] ?? entry.id;
     </aside>
   </article>
 </Base>
+
+<script>
+  import mermaid from 'mermaid';
+
+  async function renderMermaid() {
+    const blocks = document.querySelectorAll('pre[data-language="mermaid"]');
+    if (!blocks.length) return;
+
+    for (const pre of blocks) {
+      const source = pre.querySelector('code')?.textContent?.trim();
+      if (!source) continue;
+      const container = document.createElement('div');
+      container.className = 'mermaid';
+      container.textContent = source;
+      pre.replaceWith(container);
+    }
+
+    mermaid.initialize({
+      startOnLoad: false,
+      securityLevel: 'strict',
+      theme: 'base',
+      themeVariables: {
+        fontFamily: '"Inter Variable", system-ui, sans-serif',
+        fontSize: '14px',
+        primaryColor: '#faf6ed',
+        primaryTextColor: '#1f2a20',
+        primaryBorderColor: '#47643f',
+        lineColor: '#47643f',
+        secondaryColor: '#ebe3d2',
+        tertiaryColor: '#f4efe4',
+        background: '#f4efe4',
+        mainBkg: '#faf6ed',
+        nodeBorder: '#47643f',
+        clusterBkg: '#ebe3d2',
+        clusterBorder: '#d4cbb8',
+        titleColor: '#1f2a20',
+        edgeLabelBackground: '#f4efe4',
+      },
+      flowchart: { htmlLabels: true, curve: 'basis', useMaxWidth: false },
+      sequence: { useMaxWidth: false },
+      state: { useMaxWidth: false },
+    });
+
+    await mermaid.run({ querySelector: '.mermaid' });
+  }
+
+  renderMermaid();
+</script>

@@ -1,0 +1,21 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "flora-donations",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-15",
+  "kv_namespaces": [
+    {
+      "binding": "DONATIONS",
+      "id": "f8afabb99fcd41efbfa54e86d82bf7b9"
+    }
+  ],
+  "routes": [
+    {
+      "pattern": "api.flora.sarl",
+      "custom_domain": true
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

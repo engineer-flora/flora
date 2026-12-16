@@ -8,9 +8,11 @@ Partial / approval-gated platforms (API exists but restricted, review-gated, or 
 - **Threads** — Meta Threads API, publishing/insights after approval
 - **TikTok** — Content Posting API requires audit/approval; unaudited posts are private
 
+Channels with folders in this repo: Medium (`medium/`), LinkedIn (`linkedin/`), Bluesky (`bluesky/`), plus the existing platform folders above.
+
 Other channels not yet given folders:
 
-- Bluesky, Mastodon, Medium, dev.to
+- Mastodon, dev.to
 - Hacker News, Product Hunt
 - Telegram community
 - Podcasts and interviews
