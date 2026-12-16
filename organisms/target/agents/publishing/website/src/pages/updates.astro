@@ -1,0 +1,89 @@
+---
+import Base from '../layouts/Base.astro';
+
+const updates = [
+  {
+    date: '17 December 2026',
+    iso: '2026-12-17',
+    title: 'Day one: the organism is running in the open',
+    summary:
+      'The first bounded instance completed its first real growth cycles, grew four modules, and published a live progress feed and provenance audit — including what it could not verify.',
+    body: [
+      'The Digital Flora prototype is now running as a real loop: perceive live signals, steer with a bounded tournament, implement proposals through opencode, evaluate them against the frozen seed, and lignify only what holds up. Today it completed 15 cycles on 13 accepted facts and 1 quarantined inference.',
+      'Four modules lignified: fact-digest, public-digest, story-distribution-burst, and nutrient-provenance-audit. The newest audit compared Stripe charges against the public donation feed and flagged honest provenance gaps — the Bluesky post text/timestamp and the cause of the first $2 donation are not recorded yet.',
+      'Energy stays bounded: 119 of 5,000 AI credits used. The live progress page, public digest, and raw JSON feed are public; the organism keeps its proposals and growth log visible instead of hiding failed or unverified steps.',
+    ],
+    facts: [
+      '15 growth cycles',
+      '4 lignified modules',
+      '13 accepted facts · 1 quarantined inference',
+      '119 / 5,000 AI credits used',
+      '8 proposals recorded',
+    ],
+    links: [
+      { href: '/progress', label: 'Live progress' },
+      { href: 'https://api.flora.sarl/api/progress', label: 'Raw progress JSON' },
+      { href: 'https://api.flora.sarl/api/progress/digest', label: 'Public digest' },
+    ],
+  },
+];
+---
+
+<Base title="Updates — Digital Flora" description="Dated progress updates from the running Digital Flora organism.">
+  <section class="container-page py-16 sm:py-20">
+    <p class="eyebrow">Dated updates</p>
+    <h1 class="mt-3 max-w-3xl font-serif text-[clamp(2.3rem,5vw,3.5rem)] font-medium leading-tight tracking-tight">
+      Notes from the garden.
+    </h1>
+    <p class="mt-5 max-w-2xl text-lg text-muted">
+      Short, dated reports on what the running instance actually did. The live feed has the raw
+      state; these notes explain what changed and what remains unresolved.
+    </p>
+
+    <div class="mt-12 space-y-8">
+      {
+        updates.map((update) => (
+          <article class="rounded-2xl border border-line bg-card/70 p-7 sm:p-9">
+            <div class="flex flex-wrap items-baseline justify-between gap-3">
+              <p class="eyebrow">Update · {update.date}</p>
+              <time datetime={update.iso} class="font-mono text-[0.66rem] text-muted">
+                {update.iso}
+              </time>
+            </div>
+            <h2 class="mt-4 font-serif text-[clamp(1.7rem,3vw,2.3rem)] font-semibold leading-tight text-ink">
+              {update.title}
+            </h2>
+            <p class="mt-4 max-w-3xl text-[1.02rem] leading-relaxed text-muted">{update.summary}</p>
+
+            <div class="mt-6 flex flex-wrap gap-2">
+              {
+                update.facts.map((fact) => (
+                  <span class="rounded-full border border-line bg-paper px-3 py-1 font-mono text-[0.68rem] text-ink">
+                    {fact}
+                  </span>
+                ))
+              }
+            </div>
+
+            <div class="mt-7 space-y-4 text-[0.97rem] leading-relaxed text-muted">
+              {update.body.map((paragraph) => <p>{paragraph}</p>)}
+            </div>
+
+            <div class="mt-8 flex flex-wrap gap-3">
+              {
+                update.links.map((link) => (
+                  <a
+                    href={link.href}
+                    class="rounded-full border border-line px-4 py-2 font-mono text-[0.68rem] uppercase tracking-[0.1em] text-moss no-underline hover:border-moss hover:text-ink"
+                  >
+                    {link.label} ↗
+                  </a>
+                ))
+              }
+            </div>
+          </article>
+        ))
+      }
+    </div>
+  </section>
+</Base>

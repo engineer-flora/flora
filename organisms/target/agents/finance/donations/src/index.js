@@ -296,6 +296,46 @@ export default {
     if (request.method === 'GET' && url.pathname === '/api/donations') {
       return json(await buildDonationFeed(env));
     }
+    if (request.method === 'GET' && url.pathname === '/api/progress') {
+      const raw = await env.DONATIONS.get('progress/latest');
+      if (!raw) return json({ error: 'No progress published yet' }, 404);
+      try {
+        return json(JSON.parse(raw));
+      } catch {
+        return json({ error: 'Published progress is invalid JSON' }, 500);
+      }
+    }
+    if (request.method === 'GET' && url.pathname === '/api/progress/events') {
+      const raw = await env.DONATIONS.get('progress/events');
+      if (!raw) return json({ error: 'No progress events published yet' }, 404);
+      try {
+        const data = JSON.parse(raw);
+        const events = Array.isArray(data.events) ? data.events : [];
+        const limit = Math.min(50, Math.max(1, Number.parseInt(url.searchParams.get('limit') || '10', 10) || 10));
+        const pages = Math.max(1, Math.ceil(events.length / limit));
+        const requested = Number.parseInt(url.searchParams.get('page') || '1', 10) || 1;
+        const page = Math.min(pages, Math.max(1, requested));
+        const start = (page - 1) * limit;
+        return json({
+          generatedAt: data.generatedAt || null,
+          page,
+          limit,
+          total: events.length,
+          pages,
+          events: events.slice(start, start + limit),
+        });
+      } catch {
+        return json({ error: 'Published progress events are invalid JSON' }, 500);
+      }
+    }
+    if (request.method === 'GET' && url.pathname === '/api/progress/digest') {
+      const digest = await env.DONATIONS.get('progress/digest');
+      if (digest === null) return json({ error: 'No digest published yet' }, 404);
+      return new Response(digest, {
+        status: 200,
+        headers: { 'Content-Type': 'text/markdown; charset=utf-8', ...corsHeaders },
+      });
+    }
     if (request.method === 'GET' && url.pathname === '/api/donations/feed') {
       const feed = await buildDonationFeed(env);
       return json({

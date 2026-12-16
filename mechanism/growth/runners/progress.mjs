@@ -34,6 +34,23 @@ const proposalFiles = fs.existsSync(p.proposals)
   : [];
 const proposals = proposalFiles.map((name) => readJson(path.join(p.proposals, name))).filter(Boolean);
 const latestDecision = readJson(path.join(p.decisions, 'latest.json'), null);
+const publicEvents = events.map((event) => ({
+  ts: event.ts,
+  type: event.type,
+  ...(event.action ? { action: event.action } : {}),
+  ...(event.shootId ? { shootId: event.shootId } : {}),
+  ...(event.candidateId ? { candidateId: event.candidateId } : {}),
+  ...(event.proposalId ? { proposalId: event.proposalId } : {}),
+  ...(event.reason ? { reason: event.reason } : {}),
+  ...(event.score !== undefined && event.score !== null ? { score: event.score } : {}),
+  ...(event.source ? { source: event.source } : {}),
+  ...(event.mode ? { mode: event.mode } : {}),
+  ...(event.model ? { model: event.model } : {}),
+  ...(event.credits !== undefined ? { credits: event.credits } : {}),
+  ...(event.runOk !== undefined ? { runOk: event.runOk } : {}),
+  ...(event.used !== undefined ? { used: event.used } : {}),
+  ...(event.remaining !== undefined ? { remaining: event.remaining } : {}),
+}));
 
 const summary = {
   generatedAt: nowIso(),
@@ -65,14 +82,14 @@ const summary = {
     remaining: Number(budget.limit || 0) - Number(budget.used || 0),
   },
   latestDecision,
-  recentEvents: events.slice(-15).map((event) => ({
-    ts: event.ts,
-    type: event.type,
-    ...(event.action ? { action: event.action } : {}),
-    ...(event.shootId ? { shootId: event.shootId } : {}),
-    ...(event.reason ? { reason: event.reason } : {}),
-  })),
+  eventsTotal: publicEvents.length,
+  recentEvents: publicEvents.slice(-15),
 };
 
 writeJson(path.join(p.public, 'progress.json'), summary);
+writeJson(path.join(p.public, 'events.json'), {
+  generatedAt: summary.generatedAt,
+  total: publicEvents.length,
+  events: [...publicEvents].reverse(),
+});
 console.log(jsonOutput(summary));

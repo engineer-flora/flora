@@ -1,46 +1,318 @@
 ---
 import Base from '../layouts/Base.astro';
 
-const statuses = [
-  { label: 'Website', state: 'Growing', note: 'Astro site deployed to Cloudflare Workers on www.flora.sarl.' },
-  { label: 'Seed kernel', state: 'Proposed', note: 'Sandboxing, budget leases, snapshots and rollback.' },
-  { label: 'Perception', state: 'Proposed', note: 'Fact/inference filtering with provenance.' },
-  { label: 'Steering', state: 'Proposed', note: 'Fitness evaluation and action selection.' },
-  { label: 'Prototype instance', state: 'Queued', note: 'First bounded growth cycle on local compute.' },
-  { label: 'Story series', state: 'Queued', note: 'Remotion episodes grounded in concrete scenes.' },
-];
+const PROGRESS_API = 'https://api.flora.sarl/api/progress';
+const EVENTS_API = 'https://api.flora.sarl/api/progress/events';
+const DIGEST_API = 'https://api.flora.sarl/api/progress/digest';
 ---
 
 <Base title="Progress — Digital Flora" description="Live progress of the Digital Flora organism.">
   <section class="container-page py-16 sm:py-20">
-    <p class="eyebrow">Live progress</p>
-    <h1 class="mt-3 max-w-3xl font-serif text-[clamp(2.3rem,5vw,3.5rem)] font-medium leading-tight tracking-tight">
-      Grown in the open.
-    </h1>
+    <div class="flex flex-wrap items-start justify-between gap-4">
+      <div>
+        <p class="eyebrow">Live progress</p>
+        <h1 class="mt-3 max-w-3xl font-serif text-[clamp(2.3rem,5vw,3.5rem)] font-medium leading-tight tracking-tight">
+          Grown in the open.
+        </h1>
+      </div>
+      <div class="text-right">
+        <p id="feed-status" class="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-moss">Connecting</p>
+        <p id="feed-updated" class="mt-1 font-mono text-[0.65rem] text-muted">—</p>
+        <a href="/updates" class="mt-2 inline-block font-mono text-[0.65rem] uppercase tracking-[0.12em] text-moss no-underline hover:text-ink">Read today's update ↗</a>
+      </div>
+    </div>
     <p class="mt-5 max-w-2xl text-lg text-muted">
-      The point of the paradigm is demonstrated rather than asserted. This feed will report what
-      the organism grows, what it prunes, what it costs, what fails, and what is learned.
+      Live state from the running organism: what it has grown, what it costs, what it is deciding,
+      and what failed or remains quarantined.
     </p>
 
-    <div class="mt-12 overflow-hidden rounded-2xl border border-line bg-card/70">
-      {
-        statuses.map((item) => (
-          <div class="grid gap-2 border-b border-line px-6 py-5 last:border-b-0 sm:grid-cols-[11rem_7rem_1fr] sm:items-baseline">
-            <h2 class="font-serif text-lg font-semibold text-ink">{item.label}</h2>
-            <span class="font-mono text-[0.68rem] uppercase tracking-[0.12em] text-moss">{item.state}</span>
-            <p class="text-[0.96rem] text-muted">{item.note}</p>
-          </div>
-        ))
-      }
+    <div class="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="rounded-2xl border border-line bg-card/70 p-6">
+        <p class="font-mono text-[0.65rem] uppercase tracking-[0.12em] text-muted">Growth cycles</p>
+        <p id="stat-cycles" class="mt-2 font-serif text-3xl font-semibold text-ink">—</p>
+      </div>
+      <div class="rounded-2xl border border-line bg-card/70 p-6">
+        <p class="font-mono text-[0.65rem] uppercase tracking-[0.12em] text-muted">Active modules</p>
+        <p id="stat-modules" class="mt-2 font-serif text-3xl font-semibold text-ink">—</p>
+        <p id="stat-shoots" class="mt-1 font-mono text-[0.65rem] text-muted">—</p>
+      </div>
+      <div class="rounded-2xl border border-line bg-card/70 p-6">
+        <p class="font-mono text-[0.65rem] uppercase tracking-[0.12em] text-muted">Memory</p>
+        <p id="stat-facts" class="mt-2 font-serif text-3xl font-semibold text-ink">—</p>
+        <p id="stat-inferences" class="mt-1 font-mono text-[0.65rem] text-muted">—</p>
+      </div>
+      <div class="rounded-2xl border border-line bg-card/70 p-6">
+        <p class="font-mono text-[0.65rem] uppercase tracking-[0.12em] text-muted">Sunlight used</p>
+        <p id="stat-budget" class="mt-2 font-serif text-3xl font-semibold text-ink">—</p>
+        <p id="stat-budget-remaining" class="mt-1 font-mono text-[0.65rem] text-muted">—</p>
+      </div>
     </div>
 
-    <div class="mt-12 rounded-2xl border border-dashed border-line bg-paper-deep/40 p-7">
-      <p class="eyebrow">Growth log</p>
-      <p class="mt-3 text-muted">
-        No growth-cycle telemetry yet. The first entries will appear here when the prototype
-        organism completes its first cycle. Until then, the honest status is: planted, waiting for
-        sunlight.
-      </p>
+    <div class="mt-12 grid gap-6 lg:grid-cols-[1.1fr_0.9fr]">
+      <div class="rounded-2xl border border-line bg-card/70 p-6 sm:p-7">
+        <div class="flex flex-wrap items-baseline justify-between gap-2">
+          <p class="eyebrow">Latest decision</p>
+          <a
+            href={PROGRESS_API}
+            class="font-mono text-[0.65rem] uppercase tracking-[0.12em] text-moss no-underline hover:text-ink"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            JSON feed ↗
+          </a>
+        </div>
+        <p id="decision-action" class="mt-4 font-serif text-2xl font-semibold text-ink">Waiting for data</p>
+        <p id="decision-reason" class="mt-3 text-[0.97rem] leading-relaxed text-muted">—</p>
+        <dl class="mt-5 grid gap-3 text-[0.82rem] sm:grid-cols-2">
+          <div class="rounded-xl border border-line bg-paper/50 px-4 py-3">
+            <dt class="font-mono text-[0.62rem] uppercase tracking-[0.1em] text-muted">Steering</dt>
+            <dd id="decision-steering" class="mt-1 text-ink">—</dd>
+          </div>
+          <div class="rounded-xl border border-line bg-paper/50 px-4 py-3">
+            <dt class="font-mono text-[0.62rem] uppercase tracking-[0.1em] text-muted">Evaluation / object</dt>
+            <dd id="decision-object" class="mt-1 text-ink">—</dd>
+          </div>
+        </dl>
+      </div>
+
+      <div class="rounded-2xl border border-line bg-card/70 p-6 sm:p-7">
+        <p class="eyebrow">Modules &amp; proposals</p>
+        <p class="mt-4 font-mono text-[0.65rem] uppercase tracking-[0.12em] text-muted">Lignified modules</p>
+        <div id="module-list" class="mt-2 flex flex-wrap gap-2">
+          <span class="text-muted">Loading…</span>
+        </div>
+        <p class="mt-6 font-mono text-[0.65rem] uppercase tracking-[0.12em] text-muted">
+          Proposals (<span id="proposal-count">0</span>)
+        </p>
+        <div id="proposal-list" class="mt-2 flex flex-wrap gap-2">
+          <span class="text-muted">Loading…</span>
+        </div>
+      </div>
     </div>
+
+    <div class="mt-12 rounded-2xl border border-line bg-card/70 p-6 sm:p-7">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <p class="eyebrow">Growth log</p>
+        <div class="flex items-center gap-3">
+          <button
+            id="events-prev"
+            type="button"
+            class="rounded-full border border-line px-3 py-1 font-mono text-[0.62rem] uppercase tracking-[0.1em] text-moss disabled:cursor-not-allowed disabled:opacity-40"
+            disabled
+          >
+            ← Prev
+          </button>
+          <span id="events-page" class="font-mono text-[0.62rem] uppercase tracking-[0.1em] text-muted">Page 1</span>
+          <button
+            id="events-next"
+            type="button"
+            class="rounded-full border border-line px-3 py-1 font-mono text-[0.62rem] uppercase tracking-[0.1em] text-moss disabled:cursor-not-allowed disabled:opacity-40"
+            disabled
+          >
+            Next →
+          </button>
+        </div>
+      </div>
+      <div id="growth-events" class="mt-4 divide-y divide-line">
+        <p class="py-4 text-muted">Loading the growth log…</p>
+      </div>
+    </div>
+
+    <div class="mt-12 rounded-2xl border border-dashed border-line bg-paper-deep/40 p-6 sm:p-7">
+      <div class="flex flex-wrap items-baseline justify-between gap-3">
+        <p class="eyebrow">Public digest</p>
+        <a
+          href={DIGEST_API}
+          class="font-mono text-[0.65rem] uppercase tracking-[0.12em] text-moss no-underline hover:text-ink"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Raw digest ↗
+        </a>
+      </div>
+      <pre id="public-digest" class="mt-4 overflow-x-auto whitespace-pre-wrap font-sans text-[0.95rem] leading-relaxed text-muted">Loading digest…</pre>
+    </div>
+
+    <p id="feed-error" class="mt-8 hidden rounded-xl border border-line bg-paper px-5 py-4 text-sm text-muted"></p>
   </section>
 </Base>
+
+<script define:vars={{ PROGRESS_API, EVENTS_API, DIGEST_API }}>
+  const statusEl = document.getElementById('feed-status');
+  const updatedEl = document.getElementById('feed-updated');
+  const errorEl = document.getElementById('feed-error');
+  const eventsPrev = document.getElementById('events-prev');
+  const eventsNext = document.getElementById('events-next');
+  const eventsPageEl = document.getElementById('events-page');
+  let latestProgress = null;
+  let currentEventsPage = 1;
+  let totalEventPages = 1;
+
+  function setText(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value;
+  }
+
+  function formatDateTime(value) {
+    if (!value) return '—';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return String(value);
+    return date.toLocaleString('en-NZ', {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: 'UTC',
+    }) + ' UTC';
+  }
+
+  function renderChips(containerId, items, emptyText) {
+    const container = document.getElementById(containerId);
+    if (!container) return;
+    container.innerHTML = '';
+    if (!items.length) {
+      const p = document.createElement('span');
+      p.className = 'text-muted';
+      p.textContent = emptyText;
+      container.appendChild(p);
+      return;
+    }
+    for (const item of items) {
+      const chip = document.createElement('span');
+      chip.className = 'rounded-full border border-line bg-paper px-3 py-1 font-mono text-[0.68rem] text-ink';
+      chip.textContent = item;
+      container.appendChild(chip);
+    }
+  }
+
+  function renderEvents(events) {
+    const container = document.getElementById('growth-events');
+    if (!container) return;
+    container.innerHTML = '';
+    if (!events.length) {
+      const p = document.createElement('p');
+      p.className = 'py-4 text-muted';
+      p.textContent = 'No growth events recorded yet.';
+      container.appendChild(p);
+      return;
+    }
+    for (const event of events) {
+      const row = document.createElement('div');
+      row.className = 'grid gap-1 py-4 sm:grid-cols-[11rem_12rem_1fr] sm:gap-4';
+      const ts = document.createElement('p');
+      ts.className = 'font-mono text-[0.65rem] text-muted';
+      ts.textContent = formatDateTime(event.ts);
+      const type = document.createElement('p');
+      type.className = 'font-mono text-[0.66rem] uppercase tracking-[0.08em] text-moss';
+      type.textContent = [event.type, event.action].filter(Boolean).join(' · ');
+      const detail = document.createElement('p');
+      detail.className = 'text-[0.9rem] text-muted';
+      const bits = [];
+      if (event.shootId) bits.push(`shoot ${event.shootId}`);
+      if (event.reason) bits.push(event.reason);
+      detail.textContent = bits.join(' — ') || '—';
+      row.append(ts, type, detail);
+      container.appendChild(row);
+    }
+  }
+
+  function renderProgress(p) {
+    setText('stat-cycles', String(p.cycles ?? 0));
+    setText('stat-modules', String(p.modules?.active ?? 0));
+    setText('stat-shoots', `${p.shoots?.total ?? 0} shoots · ${p.shoots?.lignified ?? 0} lignified · ${p.shoots?.abscised ?? 0} pruned`);
+    setText('stat-facts', String(p.memory?.facts ?? 0));
+    setText('stat-inferences', `${p.memory?.inferences ?? 0} quarantined inferences · ${p.memory?.lessons ?? 0} lessons`);
+    const used = p.budget?.used ?? 0;
+    const limit = p.budget?.limit ?? 0;
+    const remaining = p.budget?.remaining ?? Math.max(0, limit - used);
+    setText('stat-budget', `${used} / ${limit}`);
+    setText('stat-budget-remaining', `${remaining} ${p.budget?.unit || 'ai-credit'} remaining · est. per active action`);
+    updatedEl.textContent = `Updated ${formatDateTime(p.generatedAt)}`;
+
+    const d = p.latestDecision || {};
+    setText('decision-action', d.action ? d.action.toUpperCase() : 'No decision yet');
+    setText('decision-reason', d.reason || '—');
+    const steering = d.steering || {};
+    const llm = steering.llm || {};
+    const steeringBits = [steering.mode, steering.source, llm.unit, llm.model, Number.isFinite(llm.credits) ? `${llm.credits} credits` : null]
+      .filter(Boolean);
+    setText('decision-steering', steeringBits.join(' · ') || '—');
+    const objectBits = [];
+    if (d.evaluator?.score !== undefined) objectBits.push(`score ${d.evaluator.score}`);
+    if (d.candidate?.id) objectBits.push(`candidate ${d.candidate.id}`);
+    if (d.proposal?.id) objectBits.push(`proposal ${d.proposal.id}`);
+    if (d.shootId) objectBits.push(`shoot ${d.shootId}`);
+    setText('decision-object', objectBits.join(' · ') || '—');
+
+    const modules = p.modules?.ids || [];
+    renderChips('module-list', modules, 'No modules lignified yet.');
+    const proposals = p.proposals?.ids || [];
+    setText('proposal-count', String(p.proposals?.total ?? proposals.length));
+    renderChips('proposal-list', proposals, 'No proposals yet.');
+  }
+
+  async function loadEvents(page = 1) {
+    eventsPrev.disabled = true;
+    eventsNext.disabled = true;
+    try {
+      const res = await fetch(`${EVENTS_API}?page=${page}&limit=8`, { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      currentEventsPage = data.page || 1;
+      totalEventPages = data.pages || 1;
+      renderEvents(data.events || []);
+      eventsPageEl.textContent = `Page ${currentEventsPage} of ${totalEventPages} · ${data.total || 0} events`;
+      eventsPrev.disabled = currentEventsPage <= 1;
+      eventsNext.disabled = currentEventsPage >= totalEventPages;
+    } catch {
+      if (latestProgress) {
+        renderEvents([...(latestProgress.recentEvents || [])].reverse());
+      } else {
+        renderEvents([]);
+      }
+      eventsPageEl.textContent = 'Recent events';
+      eventsPrev.disabled = true;
+      eventsNext.disabled = true;
+    }
+  }
+
+  eventsPrev.addEventListener('click', () => {
+    if (currentEventsPage > 1) loadEvents(currentEventsPage - 1);
+  });
+  eventsNext.addEventListener('click', () => {
+    if (currentEventsPage < totalEventPages) loadEvents(currentEventsPage + 1);
+  });
+
+  async function loadDigest() {
+    const digestEl = document.getElementById('public-digest');
+    try {
+      const res = await fetch(DIGEST_API, { headers: { Accept: 'text/markdown' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      digestEl.textContent = await res.text();
+    } catch {
+      digestEl.textContent = 'The public digest has not been published yet.';
+    }
+  }
+
+  async function loadProgress() {
+    try {
+      const res = await fetch(PROGRESS_API, { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      latestProgress = data;
+      renderProgress(data);
+      await loadEvents(1);
+      statusEl.textContent = 'Live';
+      errorEl.classList.add('hidden');
+    } catch (error) {
+      statusEl.textContent = 'Offline';
+      errorEl.textContent = 'The live progress feed could not be loaded right now. Please try again shortly.';
+      errorEl.classList.remove('hidden');
+      renderEvents([]);
+    }
+  }
+
+  loadProgress();
+  loadDigest();
+</script>
