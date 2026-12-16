@@ -59,7 +59,7 @@ function getAccountId(env) {
       if (data.account_id) return data.account_id;
     } catch {}
   }
-  return '8c2ad548379f3b165e05e738828452ac';
+  throw new Error('Cloudflare account ID not found (set CLOUDFLARE_ACCOUNT_ID or run wrangler once)');
 }
 
 function getNamespaceId(env) {
@@ -72,7 +72,7 @@ function getNamespaceId(env) {
     const binding = (config.kv_namespaces || []).find((item) => item.binding === 'DONATIONS');
     if (binding?.id) return binding.id;
   } catch {}
-  return 'f8afabb99fcd41efbfa54e86d82bf7b9';
+  throw new Error('DONATIONS KV namespace ID not found in wrangler.jsonc or FLORA_PROGRESS_KV_NAMESPACE');
 }
 
 async function putValue({ env, accountId, namespaceId, key, value, contentType }) {

@@ -10,8 +10,6 @@ const here = dirname(fileURLToPath(import.meta.url));
 const emailDir = resolve(here, '..');
 const repoRoot = resolve(emailDir, '../../../../..');
 const statePath = resolve(emailDir, '.registration-state.json');
-const ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID || '8c2ad548379f3b165e05e738828452ac';
-const KV_NAMESPACE_ID = '53bd291ce87e457da1b8add28af15592';
 const SIGNUP_EMAIL = 'social@flora.sarl';
 const POLL_MS = 3000;
 const POLL_TIMEOUT_MS = 5 * 60 * 1000;
@@ -79,6 +77,29 @@ function getToken() {
   return token;
 }
 
+function getAccountId() {
+  if (process.env.CLOUDFLARE_ACCOUNT_ID) return process.env.CLOUDFLARE_ACCOUNT_ID;
+  const cacheFile = resolve(repoRoot, '.wrangler/cache/pages.json');
+  if (existsSync(cacheFile)) {
+    try {
+      const data = JSON.parse(readFileSync(cacheFile, 'utf8'));
+      if (data.account_id) return data.account_id;
+    } catch {}
+  }
+  throw new Error('CLOUDFLARE_ACCOUNT_ID is required (or run wrangler once to populate .wrangler/cache)');
+}
+
+function getKvNamespaceId() {
+  if (process.env.FLORA_EMAIL_KV_NAMESPACE) return process.env.FLORA_EMAIL_KV_NAMESPACE;
+  const wranglerFile = resolve(emailDir, 'wrangler.jsonc');
+  try {
+    const config = JSON.parse(readFileSync(wranglerFile, 'utf8'));
+    const binding = (config.kv_namespaces || []).find((item) => item.binding === 'EMAIL_STORE' || item.id);
+    if (binding?.id) return binding.id;
+  } catch {}
+  throw new Error('Email KV namespace ID not found in wrangler.jsonc or FLORA_EMAIL_KV_NAMESPACE');
+}
+
 function loadState() {
   if (!existsSync(statePath)) {
     return { lastKey: null, platforms: {} };
@@ -128,7 +149,7 @@ async function listEmailKeys(token) {
     const query = new URLSearchParams({ prefix: 'emails/', limit: '1000' });
     if (cursor) query.set('cursor', cursor);
     const res = await fetch(
-      `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/storage/kv/namespaces/${KV_NAMESPACE_ID}/keys?${query}`,
+      `https://api.cloudflare.com/client/v4/accounts/${getAccountId()}/storage/kv/namespaces/${getKvNamespaceId()}/keys?${query}`,
       { headers: { Authorization: `Bearer ${token}` } },
     );
     const data = await res.json();
@@ -146,7 +167,7 @@ async function listEmailKeys(token) {
 async function getEmail(token, key) {
   const encoded = key.split('/').map(encodeURIComponent).join('/');
   const res = await fetch(
-    `https://api.cloudflare.com/client/v4/accounts/${ACCOUNT_ID}/storage/kv/namespaces/${KV_NAMESPACE_ID}/values/${encoded}`,
+    `https://api.cloudflare.com/client/v4/accounts/${getAccountId()}/storage/kv/namespaces/${getKvNamespaceId()}/values/${encoded}`,
     { headers: { Authorization: `Bearer ${token}` } },
   );
   if (!res.ok) {

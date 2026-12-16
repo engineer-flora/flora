@@ -9,7 +9,7 @@ cd organisms/target/agents/social-media
 npm install
 ```
 
-Secrets live in the repo `.env` (never commit): `bluesky_password`, `LLM_DEEPSEEK_*`, `LLM_OPENROUTER_*`, `COMMENT_LLM=deepseek`, etc.
+Secrets live in local `.env` (gitignored); see the root `.env.example` for variable names.
 
 ## Bluesky (AT Protocol API)
 
@@ -20,7 +20,7 @@ node scripts/bluesky.mjs list --limit 10
 node scripts/bluesky.mjs delete --uri at://... | --rkey <rkey>
 ```
 
-Uses `bluesky_password` (app password) from `.env`. Defaults handle to `flora-sarl.bsky.social` (`BLUESKY_HANDLE` override).
+Uses `bluesky_password` (app password) from local `.env`. Defaults handle to `flora-sarl.bsky.social` (`BLUESKY_HANDLE` override).
 
 ## LinkedIn (browser/CDP)
 
@@ -76,7 +76,7 @@ Example schedule (requires Chrome CDP running with the Reddit session logged in)
 ```
 
 - Scans new posts through Chrome CDP (Reddit public JSON is blocked from server IP)
-- Drafts comments with the LLM configured via `COMMENT_LLM` / `PIPELINE_LLM` / `ENRICH_LLM` (providers copied into repo `.env`; optional `/opt/apps/bamboo/.env` fallback remains)
+- Drafts comments with the LLM configured via `COMMENT_LLM` / `PIPELINE_LLM` / `ENRICH_LLM` (providers configured via local `.env`)
 - Enforces `maxPostsPerRun`, `dailyCap`, and `minDelayMinutes`
 - Drafts are written to `reddit/comment-drafts/` (gitignored); state in `reddit/.agent-state.json` (gitignored)
 - Prompt rules: no links, no promotion, no bullet lists, no invented results
