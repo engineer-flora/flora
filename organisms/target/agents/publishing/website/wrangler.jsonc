@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "flora",
+  "compatibility_date": "2026-12-15",
+  "assets": {
+    "directory": "./dist"
+  },
+  "routes": [
+    {
+      "pattern": "www.flora.sarl",
+      "custom_domain": true
+    }
+  ]
+}

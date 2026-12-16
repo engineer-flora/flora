@@ -1,0 +1,50 @@
+---
+import { getCollection } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+const docs = (await getCollection('docs'))
+  .map((entry) => {
+    const title = entry.body?.match(/^#\s+(.+)$/m)?.[1] ?? entry.id;
+    const summary =
+      entry.body
+        ?.split(/\n\s*\n/)
+        .map((block) => block.trim())
+        .find((block) => block && !block.startsWith('#') && !block.startsWith('```')) ?? '';
+    return { id: entry.id, title, summary };
+  })
+  .sort((a, b) => a.title.localeCompare(b.title));
+---
+
+<Base title="Library — Digital Flora" description="The written foundations of the Digital Flora Protocol.">
+  <section class="container-page py-16 sm:py-20">
+    <p class="eyebrow">Library</p>
+    <h1 class="mt-3 font-serif text-[clamp(2.3rem,5vw,3.5rem)] font-medium leading-tight tracking-tight">
+      The written foundations.
+    </h1>
+    <p class="mt-5 max-w-2xl text-lg text-muted">
+      The protocol, its architecture, growth mechanism, and memory design — the docs the organism
+      grows from.
+    </p>
+
+    <div class="mt-12 grid gap-5 md:grid-cols-2">
+      {
+        docs.map((doc) => (
+          <a
+            href={`/docs/${doc.id}`}
+            class="group flex flex-col rounded-2xl border border-line bg-card/70 p-7 no-underline transition-colors hover:border-moss/60"
+          >
+            <h2 class="font-serif text-2xl font-semibold text-ink transition-colors group-hover:text-moss-deep">
+              {doc.title}
+            </h2>
+            <p class="mt-3 line-clamp-3 text-[0.97rem] leading-relaxed text-muted">
+              {doc.summary.replace(/[*_`]/g, '')}
+            </p>
+            <span class="mt-6 font-mono text-[0.7rem] uppercase tracking-[0.14em] text-moss">
+              Read →
+            </span>
+          </a>
+        ))
+      }
+    </div>
+  </section>
+</Base>

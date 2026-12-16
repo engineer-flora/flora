@@ -1,0 +1,15 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "flora-email",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-15",
+  "kv_namespaces": [
+    {
+      "binding": "EMAIL_STORE",
+      "id": "53bd291ce87e457da1b8add28af15592"
+    }
+  ],
+  "observability": {
+    "enabled": true
+  }
+}

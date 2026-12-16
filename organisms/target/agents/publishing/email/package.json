@@ -1,0 +1,19 @@
+{
+  "name": "flora-email",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "types": "wrangler types",
+    "emails:list": "wrangler kv key list --namespace-id 53bd291ce87e457da1b8add28af15592 --remote --prefix emails/",
+    "emails:get": "wrangler kv key get --namespace-id 53bd291ce87e457da1b8add28af15592 --remote"
+  },
+  "dependencies": {
+    "postal-mime": "^4.2.1"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261214.1",
+    "wrangler": "^4.173.1"
+  }
+}

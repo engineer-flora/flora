@@ -1,0 +1,33 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+
+export async function getStaticPaths() {
+  const docs = await getCollection('docs');
+  return docs.map((entry) => ({ params: { slug: entry.id }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const title = entry.body?.match(/^#\s+(.+)$/m)?.[1] ?? entry.id;
+---
+
+<Base title={`${title} — Digital Flora`}>
+  <article class="container-page grid gap-10 py-14 sm:py-20 lg:grid-cols-[minmax(0,1fr)_14rem]">
+    <div class="prose max-w-3xl">
+      <Content />
+    </div>
+    <aside class="order-first lg:order-last">
+      <div class="lg:sticky lg:top-8 rounded-2xl border border-line bg-card/70 p-5">
+        <p class="font-mono text-[0.65rem] uppercase tracking-[0.14em] text-moss">Library</p>
+        <nav class="mt-3 flex flex-col gap-2 font-sans text-sm">
+          <a href="/docs" class="text-muted no-underline hover:text-ink">← All docs</a>
+          <a href="/docs/concept" class="text-muted no-underline hover:text-ink">Concept</a>
+          <a href="/docs/architecture" class="text-muted no-underline hover:text-ink">Architecture</a>
+          <a href="/docs/growth-mechanism" class="text-muted no-underline hover:text-ink">Growth mechanism</a>
+          <a href="/docs/memory-architecture" class="text-muted no-underline hover:text-ink">Memory architecture</a>
+        </nav>
+      </div>
+    </aside>
+  </article>
+</Base>

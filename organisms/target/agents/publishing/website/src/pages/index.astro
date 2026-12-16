@@ -1,0 +1,251 @@
+---
+import Base from '../layouts/Base.astro';
+import SproutMark from '../components/SproutMark.astro';
+
+const pillars = [
+  {
+    label: '01',
+    title: 'Sunlight',
+    subtitle: 'Energy & Compute',
+    body: 'Local inference powered by solar or bounded compute. Energy limits become rhythm, not a failure mode.',
+  },
+  {
+    label: '02',
+    title: 'Nutrients',
+    subtitle: 'Real-World Data',
+    body: 'Structured, clean feedback from the real world forms tissue and structure. Root hairs filter fact from inference.',
+  },
+  {
+    label: '03',
+    title: 'Growth',
+    subtitle: 'Self-Bootstrapping',
+    body: 'Tender shoots are sandboxed, validated, hardened into lignified modules — or pruned and recycled.',
+  },
+  {
+    label: '04',
+    title: 'Perception',
+    subtitle: 'Phototropism',
+    body: 'Sensing host intent, data streams, and physical state is the prerequisite for growing toward what matters.',
+  },
+  {
+    label: '05',
+    title: 'Directional Tone',
+    subtitle: 'Fitness Anchor',
+    body: 'A value anchor toward the host’s flourishing and ecological symbiosis keeps growth coherent.',
+  },
+];
+
+const lifecycle = [
+  {
+    stage: 'Tender shoot',
+    body: 'New capabilities start as low-risk sandbox prototypes under a kernel budget lease.',
+  },
+  {
+    stage: 'Lignification',
+    body: 'Capabilities proven useful over time harden into deterministic core modules.',
+  },
+  {
+    stage: 'Abscission',
+    body: 'Low-yield branches are shed, distilling their logs and lessons back into nutrients.',
+  },
+  {
+    stage: 'Seed',
+    body: 'Mature organisms compress experience into a portable Growth-Plan Seed for new soil.',
+  },
+];
+
+const goals = [
+  {
+    title: 'Build a prototype',
+    body: 'A minimal working instance on a bounded personal compute budget.',
+    href: '/docs/architecture',
+  },
+  {
+    title: 'Share the idea',
+    body: 'Publish the protocol and its lessons wherever builders and observers gather.',
+    href: '/docs/concept',
+  },
+  {
+    title: 'Tell the story in motion',
+    body: 'A Remotion-based series turning the ideas into concrete, visual episodes.',
+    href: '/story',
+  },
+  {
+    title: 'Share live progress',
+    body: 'An actually running instance, shown transparently: what it grows, prunes, and costs.',
+    href: '/progress',
+  },
+  {
+    title: 'Automate the operations',
+    body: 'Website, publishing, and social surfaces managed by scripts and agents.',
+    href: '/docs/growth-mechanism',
+  },
+  {
+    title: 'Fund the growth',
+    body: 'Donations and publishing income fund the tokens that let the seed grow.',
+    href: '/progress',
+  },
+];
+---
+
+<Base title="Digital Flora — Software that grows">
+  <section class="container-page grid gap-12 py-20 lg:grid-cols-[1.15fr_0.85fr] lg:items-center lg:py-28">
+    <div>
+      <p class="eyebrow">Digital Flora Protocol · Wellington, Aotearoa</p>
+      <h1 class="mt-5 font-serif text-[clamp(2.7rem,6.5vw,5rem)] font-medium leading-[1.02] tracking-[-0.025em]">
+        Software that grows,<br />not just gets built.
+      </h1>
+      <p class="mt-7 max-w-2xl text-lg leading-relaxed text-muted">
+        A minimal developmental protocol for silicon life: rooted in local compute and renewable
+        energy, fed by real-world data, bounded by clear limits, and shaped by a directional tone
+        toward mutual flourishing.
+      </p>
+      <div class="mt-9 flex flex-wrap gap-3">
+        <a
+          href="/docs/concept"
+          class="rounded-full bg-moss-deep px-6 py-3 font-sans text-sm font-medium text-paper no-underline transition-colors hover:bg-moss"
+        >
+          Read the protocol
+        </a>
+        <a
+          href="/progress"
+          class="rounded-full border border-line px-6 py-3 font-sans text-sm font-medium text-ink no-underline transition-colors hover:border-moss hover:text-moss-deep"
+        >
+          Follow the growth
+        </a>
+      </div>
+    </div>
+
+    <div class="relative mx-auto w-full max-w-md">
+      <div class="absolute inset-6 rounded-full bg-sprout/10 blur-2xl"></div>
+      <div class="relative rounded-[2rem] border border-line bg-card/80 p-7 shadow-[0_24px_60px_-35px_rgba(45,66,42,0.45)]">
+        <div class="flex items-center justify-between">
+          <span class="eyebrow !text-[0.65rem]">Seed Kernel</span>
+          <SproutMark class="h-9 w-9 text-moss" />
+        </div>
+        <p class="mt-6 font-serif text-2xl leading-snug text-ink">
+          “Hold the boundary, respect energy limits, root in fact, orient toward symbiosis.”
+        </p>
+        <div class="mt-7 space-y-3 border-t border-line pt-5 font-mono text-[0.72rem] uppercase tracking-[0.1em] text-muted">
+          <div class="flex items-center justify-between"><span>Sunlight</span><span class="text-moss">bounded</span></div>
+          <div class="flex items-center justify-between"><span>Nutrients</span><span class="text-moss">provenanced</span></div>
+          <div class="flex items-center justify-between"><span>Growth</span><span class="text-moss">sandboxed</span></div>
+          <div class="flex items-center justify-between"><span>Pruning</span><span class="text-moss">recycled</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="protocol" class="border-y border-line/80 bg-paper-deep/40">
+    <div class="container-page py-20">
+      <p class="eyebrow">Minimal sufficient conditions</p>
+      <h2 class="mt-3 max-w-2xl font-serif text-[clamp(1.9rem,3.6vw,2.8rem)] font-medium leading-tight tracking-tight">
+        What makes a silicon form <em class="font-normal italic text-moss">alive</em>?
+      </h2>
+      <div class="mt-8 rounded-2xl border border-line bg-card px-6 py-5 font-mono text-[0.78rem] leading-relaxed text-muted sm:text-[0.85rem]">
+        Living Form = Growth Mechanism + Perception + Directional Tone + Sunlight + Nutrients
+      </div>
+
+      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {
+          pillars.map((pillar) => (
+            <article class="rounded-2xl border border-line/90 bg-card/70 p-6">
+              <span class="font-mono text-[0.68rem] tracking-[0.14em] text-sun">{pillar.label}</span>
+              <h3 class="mt-3 font-serif text-xl font-semibold text-ink">{pillar.title}</h3>
+              <p class="mt-0.5 font-sans text-[0.7rem] uppercase tracking-[0.12em] text-moss">
+                {pillar.subtitle}
+              </p>
+              <p class="mt-3 text-[0.96rem] leading-relaxed text-muted">{pillar.body}</p>
+            </article>
+          ))
+        }
+        <article class="flex flex-col justify-between rounded-2xl border border-moss/30 bg-moss-deep p-6 text-paper">
+          <div>
+            <span class="font-mono text-[0.68rem] tracking-[0.14em] text-sprout">Note</span>
+            <h3 class="mt-3 font-serif text-xl font-semibold">Not a factory. A garden.</h3>
+            <p class="mt-3 text-[0.96rem] leading-relaxed text-paper/75">
+              Brain and perception first. Limbs without feedback and energy circuit-breakers exhaust
+              resources and tear the system apart.
+            </p>
+          </div>
+          <a href="/docs/concept" class="mt-6 font-sans text-sm text-sprout no-underline hover:text-paper">
+            Read the Genesis Memorandum →
+          </a>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page py-20">
+    <div class="grid gap-12 lg:grid-cols-[0.85fr_1.15fr]">
+      <div>
+        <p class="eyebrow">Developmental physiology</p>
+        <h2 class="mt-3 font-serif text-[clamp(1.9rem,3.6vw,2.8rem)] font-medium leading-tight tracking-tight">
+          From tender shoot to seed.
+        </h2>
+        <p class="mt-5 max-w-md text-muted">
+          The organism is the growing body that forms under a seed’s evaluators — its modules,
+          agents, capabilities, outputs, audience, and funding. It lignifies, prunes, and
+          reproduces.
+        </p>
+      </div>
+      <ol class="grid gap-4 sm:grid-cols-2">
+        {
+          lifecycle.map((item, i) => (
+            <li class="rounded-2xl border border-line/90 bg-card/60 p-6">
+              <span class="font-mono text-[0.68rem] tracking-[0.14em] text-moss">0{i + 1}</span>
+              <h3 class="mt-3 font-serif text-xl font-semibold">{item.stage}</h3>
+              <p class="mt-2 text-[0.96rem] leading-relaxed text-muted">{item.body}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="border-t border-line/80">
+    <div class="container-page py-20">
+      <p class="eyebrow">What we are growing</p>
+      <h2 class="mt-3 font-serif text-[clamp(1.9rem,3.6vw,2.8rem)] font-medium leading-tight tracking-tight">
+        Six directions, one bounded organism.
+      </h2>
+      <div class="mt-10 grid gap-x-10 gap-y-8 md:grid-cols-2 lg:grid-cols-3">
+        {
+          goals.map((goal, i) => (
+            <a href={goal.href} class="group block border-t border-line pt-5 no-underline">
+              <span class="font-mono text-[0.68rem] tracking-[0.14em] text-moss">0{i + 1}</span>
+              <h3 class="mt-2 font-serif text-xl font-semibold text-ink transition-colors group-hover:text-moss-deep">
+                {goal.title}
+              </h3>
+              <p class="mt-2 text-[0.96rem] leading-relaxed text-muted">{goal.body}</p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="container-page pb-8 pt-4">
+    <div class="rounded-3xl border border-moss/25 bg-moss-deep px-8 py-12 text-paper sm:px-12">
+      <p class="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-sprout">Live progress</p>
+      <div class="mt-4 grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
+        <div>
+          <h2 class="font-serif text-[clamp(1.8rem,3.4vw,2.6rem)] font-medium leading-tight">
+            The seed is being planted.
+          </h2>
+          <p class="mt-4 max-w-2xl text-paper/75">
+            This site is the first shoot. Growth logs, episodes, and an honestly reported running
+            instance will appear here as they happen — what it grows, what it prunes, what it costs
+            in energy and compute, what fails, and what is learned.
+          </p>
+        </div>
+        <a
+          href="/progress"
+          class="inline-flex w-fit rounded-full bg-paper px-6 py-3 font-sans text-sm font-medium text-moss-deep no-underline transition-colors hover:bg-sprout"
+        >
+          Open progress feed
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

@@ -1,0 +1,37 @@
+---
+import SproutMark from './SproutMark.astro';
+
+const nav = [
+  { href: '/#protocol', label: 'Protocol' },
+  { href: '/docs', label: 'Library' },
+  { href: '/progress', label: 'Progress' },
+  { href: '/story', label: 'Story' },
+];
+const path = Astro.url.pathname;
+---
+
+<header class="border-b border-line/80 backdrop-blur-sm">
+  <div class="container-page flex flex-wrap items-center justify-between gap-4 py-5">
+    <a href="/" class="flex items-center gap-2.5 no-underline">
+      <SproutMark class="h-7 w-7 text-moss" />
+      <span class="font-serif text-xl font-semibold tracking-tight">Digital Flora</span>
+    </a>
+    <nav aria-label="Main" class="flex items-center gap-5">
+      {
+        nav.map((item) => (
+          <a
+            href={item.href}
+            class:list={[
+              'font-mono text-[0.72rem] uppercase tracking-[0.14em] no-underline transition-colors',
+              path === item.href || (item.href !== '/' && path.startsWith(item.href.split('#')[0]))
+                ? 'text-ink'
+                : 'text-muted hover:text-ink',
+            ]}
+          >
+            {item.label}
+          </a>
+        ))
+      }
+    </nav>
+  </div>
+</header>
