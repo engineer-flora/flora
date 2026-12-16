@@ -1,6 +1,6 @@
 # Flora Email & Account Registration
 
-Inbound email for `flora.sarl` is routed through Cloudflare Email Routing to the `flora-email` Worker, which parses messages and stores them in a KV namespace under `emails/<timestamp>-<uuid>`.
+Inbound email for `flora.sarl` is routed through Cloudflare Email Routing (including a catch-all rule) to the `flora-email` Worker, which parses messages and stores them in a KV namespace under `emails/<timestamp>-<uuid>`. Any address at `*@flora.sarl` is accepted and stored.
 
 ## Email addresses
 
@@ -9,6 +9,9 @@ Inbound email for `flora.sarl` is routed through Cloudflare Email Routing to the
 | `support@flora.sarl` | Support inbox |
 | `hello@flora.sarl` | General contact |
 | `social@flora.sarl` | Social/account signups |
+| `dev@flora.sarl` | Developer accounts and repository hosting |
+| `engineering@flora.sarl` | Engineering accounts and repository hosting |
+| `engineer@flora.sarl` | Engineering accounts and repository hosting |
 
 ## Registered accounts
 

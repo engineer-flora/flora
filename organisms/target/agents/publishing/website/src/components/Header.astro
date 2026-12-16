@@ -8,6 +8,7 @@ const nav = [
   { href: '/updates', label: 'Updates' },
   { href: '/story', label: 'Story' },
   { href: '/support', label: 'Support' },
+  { href: 'https://github.com/engineer-flora/flora', label: 'GitHub', external: true },
 ];
 const path = Astro.url.pathname;
 ---
@@ -23,6 +24,8 @@ const path = Astro.url.pathname;
         nav.map((item) => (
           <a
             href={item.href}
+            target={item.external ? '_blank' : undefined}
+            rel={item.external ? 'noopener noreferrer' : undefined}
             class:list={[
               'font-mono text-[0.72rem] uppercase tracking-[0.14em] no-underline transition-colors',
               path === item.href || (item.href !== '/' && path.startsWith(item.href.split('#')[0]))
