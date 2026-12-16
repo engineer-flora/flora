@@ -35,9 +35,10 @@ It runs `collect.mjs` (loads connector manifest from the organism target), write
 1. `perceive-step` → `mechanism/growth/perception/perceive.mjs`
    - filters fact vs inference, writes append-only event log + memory
 2. `steer-step` → `mechanism/growth/steering/steer.mjs`
-   - runs seed evaluator, chooses `probe | run | lignify | abscise | wait`
-3. `cycle-step` → `mechanism/runtime/kernel.mjs lease` then `mechanism/growth/lifecycle/lifecycle.mjs`
-   - bounded budget lease; on denial Ash falls back to `dormant-step`
+   - runs seed evaluator, derives allowed actions, asks LLM steering (reserving/settling AI credits) with coded fallback, chooses `probe | run | lignify | abscise | wait`
+3. `cycle-step` → `mechanism/growth/lifecycle/lifecycle.mjs`
+   - active actions request a rough AI-credit lease from `mechanism/runtime/kernel.mjs` when action estimates are non-zero; wait/dormancy spend nothing
+   - on budget denial lifecycle records `budget-denied` dormancy; Ash falls back to `dormant-step` only on step failure/timeout
    - lifecycle applies probe/run/lignify/abscise/wait
 4. `snapshot-step` → `mechanism/runtime/kernel.mjs snapshot`
 5. `progress-step` → `mechanism/growth/runners/progress.mjs`

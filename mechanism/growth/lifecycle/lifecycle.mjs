@@ -24,6 +24,38 @@ const p = ensureState(stateDir);
 const decision = readJson(path.join(p.decisions, 'latest.json'), {});
 const action = String(args.action || decision.action || 'wait');
 const reason = String(args.reason || decision.reason || '');
+const seedConfig = readJson(path.join(seedDir, 'seed.json'), {});
+const actionEstimates = seedConfig.budget?.action_estimates || {};
+const budgetLimit = Number(seedConfig.budget?.default_limit || 5000);
+const budgetUnit = String(seedConfig.budget?.unit || 'ai-credit');
+const BILLABLE_ACTIONS = new Set(['probe', 'run', 'lignify', 'abscise']);
+
+function actionCredits(actionName) {
+  return Math.max(0, Number(actionEstimates[actionName] ?? 0));
+}
+
+function leaseCycle(units) {
+  const result = spawnSync(
+    process.execPath,
+    [
+      path.join(repoRoot, 'mechanism/runtime/kernel.mjs'),
+      'lease',
+      '--state-dir',
+      path.resolve(stateDir),
+      '--units',
+      String(units),
+      '--limit',
+      String(budgetLimit),
+      '--unit',
+      budgetUnit,
+      '--reason',
+      `growth-action:${action}`,
+    ],
+    { cwd: repoRoot, encoding: 'utf8' },
+  );
+  if (result.status === 0) return { ok: true };
+  return { ok: false, detail: String(result.stderr || '').trim() };
+}
 
 function runCandidate(shoot) {
   const runner = path.join(repoRoot, 'mechanism/growth/runners/local/run-shoot.mjs');
@@ -34,6 +66,8 @@ function runCandidate(shoot) {
       runner,
       '--state-dir',
       path.resolve(stateDir),
+      '--seed-dir',
+      path.resolve(repoRoot, seedDir),
       '--candidate',
       candidate,
       '--timeout-ms',
@@ -52,6 +86,20 @@ function saveShoot(shoot) {
   writeJson(path.join(p.shoots, `${shoot.id}.json`), shoot);
 }
 
+function copyModuleEntry(candidateSource, moduleDir) {
+  const source = fs.readFileSync(candidateSource, 'utf8');
+  const sourceDir = path.dirname(candidateSource);
+  const target = path.join(moduleDir, 'entry.mjs');
+  const rewritten = source.replace(/(from\s+['"])(\.[^'"]+)(['"])/g, (match, prefix, specifier, suffix) => {
+    const resolved = path.resolve(sourceDir, specifier);
+    if (!fs.existsSync(resolved) || !resolved.startsWith(repoRoot + path.sep)) return match;
+    const rel = path.relative(moduleDir, resolved).split(path.sep).join('/');
+    return `${prefix}${rel.startsWith('.') ? rel : `./${rel}`}${suffix}`;
+  });
+  fs.writeFileSync(target, rewritten);
+  return target;
+}
+
 function findActiveShoot() {
   if (decision.shootId) {
     const file = path.join(p.shoots, `${decision.shootId}.json`);
@@ -62,6 +110,26 @@ function findActiveShoot() {
 }
 
 let result = { action, ok: true, reason };
+
+const actionCost = BILLABLE_ACTIONS.has(action) ? actionCredits(action) : 0;
+
+if (actionCost > 0) {
+  const lease = leaseCycle(actionCost);
+  if (!lease.ok) {
+    const dormantReason = 'budget-denied';
+    appendEvent(stateDir, 'dormant', { reason: dormantReason });
+    console.log(
+      jsonOutput({
+        action: 'wait',
+        ok: true,
+        reason: dormantReason,
+        requestedAction: action,
+        detail: lease.detail,
+      }),
+    );
+    process.exit(0);
+  }
+}
 
 if (action === 'probe') {
   const candidate = decision.candidate || readJson(path.join(seedDir, 'seed.json'), {}).candidates?.[0];
@@ -121,7 +189,7 @@ if (action === 'probe') {
     const candidateSource = path.resolve(repoRoot, shoot.candidate.entrypoint);
     const moduleEntry = path.join(moduleDir, 'entry.mjs');
     if (fs.existsSync(candidateSource)) {
-      fs.copyFileSync(candidateSource, moduleEntry);
+      copyModuleEntry(candidateSource, moduleDir);
     }
     const moduleRecord = {
       id: moduleId,

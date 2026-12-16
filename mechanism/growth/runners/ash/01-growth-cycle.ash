@@ -13,13 +13,13 @@ code steer-step(state_dir: text, seed_dir: text) -> text {
 }
 
 code cycle-step(state_dir: text, seed_dir: text) -> text {
-  run "node mechanism/runtime/kernel.mjs lease --state-dir {state_dir} --units 40 --reason growth-cycle >/dev/null && node mechanism/growth/lifecycle/lifecycle.mjs --state-dir {state_dir} --seed-dir {seed_dir}"
+  run "node mechanism/growth/lifecycle/lifecycle.mjs --state-dir {state_dir} --seed-dir {seed_dir}"
   within 40s
   fallback dormant-step
 }
 
 code dormant-step(state_dir: text, seed_dir: text) -> text {
-  run "node mechanism/growth/lifecycle/lifecycle.mjs --action wait --state-dir {state_dir} --seed-dir {seed_dir} --reason budget-denied"
+  run "node mechanism/growth/lifecycle/lifecycle.mjs --action wait --state-dir {state_dir} --seed-dir {seed_dir} --reason cycle-step-failed"
   within 15s
 }
 

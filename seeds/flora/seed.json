@@ -4,9 +4,58 @@
   "vision": "seeds/flora/vision.md",
   "directional_tone": "Grow toward the host's flourishing and ecological symbiosis; hold boundaries, respect energy limits, root in fact.",
   "budget": {
-    "default_limit": 500,
-    "lease_units": 40
+    "unit": "ai-credit",
+    "credits_per_1k_tokens": 1,
+    "default_limit": 5000,
+    "action_estimates": {
+      "probe": 2,
+      "run": 2,
+      "lignify": 0,
+      "abscise": 0
+    },
+    "steering": {
+      "estimate_credits": 8
+    }
   },
+  "sunlight": {
+    "definition": "Bounded AI token/compute credits that power steering and active growth actions.",
+    "unit": "ai-credit (roughly 1,000 tokens)",
+    "accounting": "Steering reserves an estimate and settles to actual token usage when reported; coded actions use rough per-action estimates; wait and dormancy are free.",
+    "funding": [
+      "donations (Stripe, Ko-fi)",
+      "YouTube income",
+      "host compute and attention"
+    ],
+    "control_point": "Kernel lease/settle gate with append-only ledger and hard limit; denial becomes dormancy or coded fallback.",
+    "phase": "experimental, externally funded; rough estimates are acceptable, the gate is mandatory"
+  },
+  "motivators": [
+    {
+      "id": "host-flourishing",
+      "drive": "Grow capabilities that help the host and the public initiative flourish.",
+      "signal": "host feedback, accepted facts tagged host-feedback"
+    },
+    {
+      "id": "external-response",
+      "drive": "Root toward work that real people respond to and use.",
+      "signal": "donations, audience engagement, published story/video response"
+    },
+    {
+      "id": "nutrient-hunger",
+      "drive": "Seek clearer, better-provenanced real-world data before growing new structure.",
+      "signal": "fact coverage, confidence, connector health, unresolved questions"
+    },
+    {
+      "id": "symbiotic-reciprocity",
+      "drive": "Direct energy toward what nourishes the ecosystem that funds and hosts it.",
+      "signal": "income against spend, supporter growth, host corrections"
+    },
+    {
+      "id": "pruning-wisdom",
+      "drive": "Let failed shoots teach, then make room for the next probe.",
+      "signal": "recycled lessons, abscised shoots, evaluator findings"
+    }
+  ],
   "thresholds": {
     "lignify": 0.75,
     "abscise": 0.35,
@@ -18,6 +67,19 @@
       "title": "Fact digest",
       "description": "Write a concise digest of accepted facts into the organism's outputs.",
       "entrypoint": "seeds/flora/assets/candidates/fact-digest.mjs"
+    },
+    {
+      "id": "public-digest",
+      "title": "Public progress digest",
+      "description": "Write a truthful public digest from accepted, provenance-tagged facts for the website and audience.",
+      "entrypoint": "seeds/flora/assets/candidates/public-digest.mjs"
     }
-  ]
+  ],
+  "steering": {
+    "mode": "llm",
+    "llm_profile": "deepseek",
+    "max_tokens": 600,
+    "temperature": 0.2,
+    "credit_estimate": 8
+  }
 }
