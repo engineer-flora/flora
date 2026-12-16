@@ -1,0 +1,23 @@
+{
+  "name": "flora",
+  "version": "0.1.0",
+  "vision": "seeds/flora/vision.md",
+  "directional_tone": "Grow toward the host's flourishing and ecological symbiosis; hold boundaries, respect energy limits, root in fact.",
+  "budget": {
+    "default_limit": 500,
+    "lease_units": 40
+  },
+  "thresholds": {
+    "lignify": 0.75,
+    "abscise": 0.35,
+    "min_runs": 1
+  },
+  "candidates": [
+    {
+      "id": "fact-digest",
+      "title": "Fact digest",
+      "description": "Write a concise digest of accepted facts into the organism's outputs.",
+      "entrypoint": "seeds/flora/assets/candidates/fact-digest.mjs"
+    }
+  ]
+}

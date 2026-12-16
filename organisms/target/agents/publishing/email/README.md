@@ -16,7 +16,7 @@ Inbound email for `flora.sarl` is routed through Cloudflare Email Routing to the
 | --- | --- | --- | --- | --- |
 | Reddit | Done | `social@flora.sarl` | `u/flora_sarl` | Password: `reddit_password` in repo `.env` |
 | Medium | Done | `social@flora.sarl` | Digital Flora | Passwordless email-code account; free plan |
-| Bluesky | Done | `social@flora.sarl` | `flora-sarl.bsky.social` | Display name: Digital Flora. Password: `reddit_password` in repo `.env` |
+| Bluesky | Done | `social@flora.sarl` | `flora-sarl.bsky.social` | Password/app password: `bluesky_password` in repo `.env`; API posting verified |
 | Google / YouTube | Done | `social@flora.sarl` | `@digital-flora` | Channel: https://www.youtube.com/@digital-flora (ID `UCQi8z_EcBK_ZrG8T8_0PcUg`). Description, website link, and `support@flora.sarl` contact set. Password: `reddit_password` in repo `.env`. DOB used: `1981-08-11` |
 | LinkedIn | Done | `social@flora.sarl` | Digital Flora | Profile: https://www.linkedin.com/in/digital-flora-482919456/ · Headline: Marketing Director at flora sarl · Auckland, New Zealand · Company: flora sarl |
 | Discord | Blocked | `social@flora.sarl` | `flora_sarl` (Digital Flora) | Account created; phone verification paused at hCaptcha/rate limit. DOB used: `1981-08-11` |

@@ -1,0 +1,47 @@
+{
+  "version": 1,
+  "connectors": [
+    {
+      "id": "stripe",
+      "source": "stripe:api",
+      "module": "stripe.mjs",
+      "enabled": true,
+      "tags": ["finance", "donations", "stripe"]
+    },
+    {
+      "id": "donations",
+      "source": "api.flora.sarl:donations",
+      "module": "donations.mjs",
+      "enabled": true,
+      "tags": ["finance", "donations", "public-feed"]
+    },
+    {
+      "id": "bluesky",
+      "source": "bluesky:public-api",
+      "module": "bluesky.mjs",
+      "enabled": true,
+      "tags": ["social", "bluesky"]
+    },
+    {
+      "id": "medium",
+      "source": "medium:rss",
+      "module": "medium.mjs",
+      "enabled": true,
+      "tags": ["publishing", "medium"]
+    },
+    {
+      "id": "youtube",
+      "source": "youtube:rss",
+      "module": "youtube.mjs",
+      "enabled": true,
+      "tags": ["publishing", "youtube"]
+    },
+    {
+      "id": "reddit",
+      "source": "reddit:public-json",
+      "module": "reddit.mjs",
+      "enabled": false,
+      "tags": ["social", "reddit"]
+    }
+  ]
+}

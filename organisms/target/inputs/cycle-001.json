@@ -1,0 +1,26 @@
+{
+  "id": "cycle-001",
+  "signals": [
+    {
+      "kind": "fact",
+      "source": "host:kenny",
+      "text": "The organism should produce a concise digest of accepted facts for the public progress feed.",
+      "confidence": 0.95,
+      "tags": ["host-feedback", "useful"]
+    },
+    {
+      "kind": "fact",
+      "source": "docs/concept.md",
+      "text": "Solar or bounded compute gives the organism a rhythm and limits growth.",
+      "confidence": 0.9,
+      "tags": ["protocol"]
+    },
+    {
+      "kind": "inference",
+      "source": "model:prototype",
+      "text": "A fact-digest module will probably be useful every cycle.",
+      "confidence": 0.6,
+      "tags": ["guess"]
+    }
+  ]
+}

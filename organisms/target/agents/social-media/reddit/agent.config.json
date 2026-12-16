@@ -1,0 +1,10 @@
+{
+  "subreddit": "AI_Agents",
+  "scan": 8,
+  "drafts": 1,
+  "post": true,
+  "maxPostsPerRun": 1,
+  "dailyCap": 3,
+  "minDelayMinutes": 45,
+  "excludePatterns": ["weekly thread", "project display"]
+}

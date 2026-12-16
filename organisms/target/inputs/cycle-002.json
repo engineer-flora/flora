@@ -1,0 +1,12 @@
+{
+  "id": "cycle-002",
+  "signals": [
+    {
+      "kind": "fact",
+      "source": "host:kenny",
+      "text": "The fact digest is useful and should be kept as a durable module.",
+      "confidence": 0.98,
+      "tags": ["host-feedback", "useful"]
+    }
+  ]
+}

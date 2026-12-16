@@ -10,7 +10,7 @@ Controlling idea: software can grow like a bounded organism rather than being fu
 
 | Part | Title | Status | Promise / hand-off |
 | --- | --- | --- | --- |
-| 1 | Software That Grows, Not Just Gets Built | published | https://medium.com/@digital_flora/software-that-grows-not-just-gets-built-9d6fb65e307f · shared on LinkedIn |
+| 1 | Software That Grows, Not Just Gets Built | published | https://medium.com/@digital_flora/software-that-grows-not-just-gets-built-9d6fb65e307f · shared on LinkedIn + Bluesky |
 | 2 | The Five Conditions for a Living Software Form | draft | Sunlight, nutrients, growth, perception, directional tone; end on why perception comes first |
 | 3 | Brain Before Limbs: Why Perception Comes First | draft | Neural tube before limbs; perception and steering before features; end on bad soil |
 | 4 | Three Pathologies of Data Soil | draft | Etiolation, nutrient imbalance, salinization; end on the lifecycle |

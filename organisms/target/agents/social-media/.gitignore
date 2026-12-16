@@ -1,0 +1,3 @@
+node_modules/
+reddit/.agent-state.json
+reddit/comment-drafts/

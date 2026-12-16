@@ -1,0 +1,14 @@
+{
+  "name": "flora-social-media",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "bluesky": "node scripts/bluesky.mjs",
+    "linkedin": "node scripts/linkedin.mjs",
+    "medium": "node scripts/medium.mjs"
+  },
+  "dependencies": {
+    "playwright-core": "^1.66.0"
+  }
+}
