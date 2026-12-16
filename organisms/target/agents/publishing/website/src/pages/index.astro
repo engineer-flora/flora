@@ -54,6 +54,12 @@ const lifecycle = [
   },
 ];
 
+const DONATE_LINKS = [
+  { amount: 2, url: 'https://donate.stripe.com/4gMfZib621wJ7n90sG4F200' },
+  { amount: 5, url: 'https://donate.stripe.com/6oUdRa1vs5MZcHt0sG4F201' },
+  { amount: 10, url: 'https://donate.stripe.com/eVq28s7TQ2AN6j5fnA4F202' },
+];
+
 const goals = [
   {
     title: 'Build a prototype',
@@ -113,6 +119,12 @@ const goals = [
         >
           Follow the growth
         </a>
+        <a
+          href="/support"
+          class="rounded-full border border-sun/50 bg-sun/10 px-6 py-3 font-sans text-sm font-medium text-ink no-underline transition-colors hover:bg-sun/20"
+        >
+          Fund the sunlight
+        </a>
       </div>
     </div>
 
@@ -132,6 +144,40 @@ const goals = [
           <div class="flex items-center justify-between"><span>Growth</span><span class="text-moss">sandboxed</span></div>
           <div class="flex items-center justify-between"><span>Pruning</span><span class="text-moss">recycled</span></div>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="border-y border-sun/30 bg-paper-deep/70">
+    <div class="container-page grid gap-6 py-9 md:grid-cols-[1fr_auto] md:items-center">
+      <div>
+        <p class="font-mono text-[0.7rem] uppercase tracking-[0.16em] text-sun">Fund the sunlight</p>
+        <h2 class="mt-2 font-serif text-2xl font-medium leading-tight text-ink sm:text-[1.7rem]">
+          The organism runs on donations, not ads.
+        </h2>
+        <p class="mt-2 max-w-2xl text-[0.97rem] leading-relaxed text-muted">
+          Every contribution funds the tokens and compute that let the seed perceive, grow, prune, and
+          report honestly. Spending is shown in the live progress feed.
+        </p>
+      </div>
+      <div class="flex flex-col gap-3 sm:flex-row md:flex-col md:items-end">
+        <div class="flex flex-wrap gap-2">
+          {
+            DONATE_LINKS.map((link) => (
+              <a
+                href={link.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                class="rounded-full bg-sun px-4 py-2 font-mono text-[0.72rem] font-semibold text-paper no-underline transition-colors hover:bg-moss-deep"
+              >
+                Give NZ${link.amount}
+              </a>
+            ))
+          }
+        </div>
+        <a href="/support" class="font-mono text-[0.66rem] uppercase tracking-[0.12em] text-moss-deep no-underline hover:text-ink">
+          More ways to support →
+        </a>
       </div>
     </div>
   </section>
