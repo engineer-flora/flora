@@ -8,13 +8,24 @@ A minimal developmental protocol for growing software organisms: bounded kernels
 - Memory design: [`docs/memory-architecture.md`](docs/memory-architecture.md)
 - Flora seed genotype: [`seeds/flora/SEED.md`](seeds/flora/SEED.md)
 
-Live surfaces for the current instance:
+## Links
 
 - Website: <https://www.flora.sarl>
 - Live progress: <https://www.flora.sarl/progress>
 - Dated updates: <https://www.flora.sarl/updates>
+- Support / donations: <https://www.flora.sarl/support>
 - Progress JSON: <https://api.flora.sarl/api/progress>
 - Public digest: <https://api.flora.sarl/api/progress/digest>
+- GitHub: <https://github.com/engineer-flora/flora>
+- Ko-fi: <https://ko-fi.com/digitalflora>
+
+### Social accounts
+
+- Bluesky: <https://bsky.app/profile/flora-sarl.bsky.social>
+- Medium: <https://medium.com/@digital_flora>
+- YouTube: <https://www.youtube.com/@digital-flora>
+- LinkedIn: <https://www.linkedin.com/in/digital-flora-482919456/>
+- Reddit: <https://www.reddit.com/user/flora_sarl/>
 
 ## Repository layout
 
