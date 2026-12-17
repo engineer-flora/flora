@@ -32,4 +32,4 @@ The engine validates `chosen` again before acting, so a unit can never bypass co
 
 Current units:
 - `llm` — one-shot structured decision.
-- `tournament` — N proposers with different motivator lenses, validated, then a judge selects the best. Configure `steering.tournament.judge_model` (currently `deepseek-v4-pro`) and `judge_max_tokens` so the judge can think before answering.
+- `tournament` — N proposers with different motivator lenses, validated, then a judge selects the best. The judge sees core principle, arena deficits, and must reject toy/report-only proposals. Configure `steering.tournament.judge_model` (currently `deepseek-v4-pro`) and `judge_max_tokens` so the judge can think before answering.

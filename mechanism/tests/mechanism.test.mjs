@@ -645,6 +645,8 @@ test('tournament steering validates proposals and a judge selects the best', asy
     assert.equal(decision.steering.llm.usage.calls, 4);
     assert.equal(decision.steering.llm.credits, 4);
     assert.ok(judgePayload);
+    assert.match(judgePayload.seed.core_principle, /end-to-end value/);
+    assert.ok(judgePayload.arenaState);
     assert.equal(judgeRequestModel, 'deepseek-v4-pro');
     assert.deepEqual(judgePayload.proposals.map((item) => item.id), ['p1', 'p2']);
     const budget = readJson(path.join(stateDir, 'kernel/budget.json'));

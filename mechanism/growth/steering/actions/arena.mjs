@@ -90,6 +90,7 @@ export function computeArenaState({ p, seed, facts, allShoots, allCandidates }) 
     guidance:
       `Current arena deficits: root=${deficits.root}, leaf=${deficits.leaf}, ops=${deficits.ops}. ` +
       `Leading deficit: ${leading}. Ops covers repeated, low-cognition operational work and should prefer deterministic code. ` +
-      'Use implementation="human" only when the target platform is human-gated or automation-hostile; otherwise prefer code or agent.',
+      'Use implementation="human" only when the target platform is human-gated or automation-hostile; otherwise prefer code or agent. ' +
+      'Apply the core principle: proposals must deliver end-to-end value to a real recipient or feedback loop, not toy pieces, report-shaped placeholders, or dangling artifacts.',
   };
 }
