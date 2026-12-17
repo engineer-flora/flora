@@ -1,0 +1,356 @@
+{
+  "mechanism/growth/human/create.mjs": {
+    "summary": "Validates a human-gated proposal and creates task, candidate, and shoot state records.",
+    "ash": "Keep",
+    "rationale": "Policy validation plus multi-record state/file creation; nontrivial leaf operation called by Ash.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/human/task.mjs": {
+    "summary": "CLI to list or complete human tasks, parse metrics, and update shoot/candidate state.",
+    "ash": "Keep",
+    "rationale": "Stateful CLI with JSON parsing, validation, and multi-file updates; nontrivial I/O.",
+    "kind": "CLI tool"
+  },
+  "mechanism/growth/implementation/finalize.mjs": {
+    "summary": "Runs safety regex checks and syntax validation on a generated candidate, records the proposal outcome.",
+    "ash": "Keep",
+    "rationale": "Substantial static validation and artifact bookkeeping; core security gate.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/implementation/prepare.mjs": {
+    "summary": "Validates the refined spec and writes the proposal record plus implementation handoff JSON.",
+    "ash": "Partial",
+    "rationale": "Spec checks and state writes stay mjs; handoff setup could be simplified by the Ash flow.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/lifecycle/actions/_lib.mjs": {
+    "summary": "Shared library for shoot lookup, candidate spawning, module copying, lignify, and abscise transitions.",
+    "ash": "Keep",
+    "rationale": "Core imported library with filesystem rewriting and state transition logic.",
+    "kind": "library"
+  },
+  "mechanism/growth/lifecycle/actions/abscise.mjs": {
+    "summary": "Thin CLI wrapper delegating shoot abscission to _lib helpers.",
+    "ash": "Partial",
+    "rationale": "Ash already orchestrates it; could fold into a shared action dispatcher, but state writes stay mjs.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/lifecycle/actions/evaluate-shoot.mjs": {
+    "summary": "Spawns the fitness evaluator, persists the evaluation record, and emits an event.",
+    "ash": "Partial",
+    "rationale": "Evaluator invocation could be an Ash code unit, but JSON persistence and event writes stay mjs.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/lifecycle/actions/lease.mjs": {
+    "summary": "Reads the action budget estimate and delegates budget leasing to the runtime kernel.",
+    "ash": "Partial",
+    "rationale": "Thin leaf wrapper; could be simplified into kernel/Ash glue, but seed JSON reading stays mjs.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/lifecycle/actions/lignify.mjs": {
+    "summary": "Thin CLI wrapper delegating shoot lignification to _lib helpers.",
+    "ash": "Partial",
+    "rationale": "Ash already orchestrates it; could fold into a shared action dispatcher, but module/state writes stay mjs.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/lifecycle/actions/probe-candidate.mjs": {
+    "summary": "Creates a shoot record for a candidate, runs it, saves state, and emits an event.",
+    "ash": "Partial",
+    "rationale": "Orchestration could partly be Ash, but shoot record construction and state persistence stay mjs.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/lifecycle/actions/read-decision.mjs": {
+    "summary": "Reads latest decision JSON and projects whitelisted action fields into a view.",
+    "ash": "Partial",
+    "rationale": "Simple read/projection adapter; could be absorbed at the flow boundary, but JSON read stays mjs.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/lifecycle/actions/read-thresholds.mjs": {
+    "summary": "Reads seed thresholds with defaults and prints lignify, abscise, minRuns values.",
+    "ash": "Partial",
+    "rationale": "Tiny config leaf; could fold into kernel/inspect if desired; Ash cannot read JSON directly.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/lifecycle/actions/run-candidate.mjs": {
+    "summary": "Loads the active shoot, runs its candidate, appends the run, saves the shoot, emits an event.",
+    "ash": "Partial",
+    "rationale": "Thin orchestration but candidate execution and state persistence remain mjs.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/lifecycle/actions/wait.mjs": {
+    "summary": "Appends a dormant event and returns a wait action result.",
+    "ash": "Partial",
+    "rationale": "Trivial leaf; could become a kernel event command; Ash cannot write files directly.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/perception/collect.mjs": {
+    "summary": "Loads connector manifest, imports connector modules, collects signals, and writes inbox.",
+    "ash": "Keep",
+    "rationale": "Plugin loader with dynamic imports, env parsing, and connector API handling.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/perception/perceive.mjs": {
+    "summary": "Normalizes signals into facts/inferences with dedupe, quarantine, and persistence.",
+    "ash": "Keep",
+    "rationale": "Nontrivial parsing, classification, ID hashing, deduplication, and memory writes.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/refinement/prepare.mjs": {
+    "summary": "Writes the refinement handoff JSON from the latest decision and seed configuration.",
+    "ash": "Partial",
+    "rationale": "Mostly handoff-file glue; could be reduced or wrapped by the refinement Ash flow.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/refinement/validate-spec.mjs": {
+    "summary": "Validates refined spec schema, feasibility, acceptance criteria, and records failure lessons.",
+    "ash": "Keep",
+    "rationale": "Substantial schema validation and bookkeeping logic; core refinement gate.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/refinement/verify.mjs": {
+    "summary": "Runs spec acceptance checks for artifacts and open human tasks against state.",
+    "ash": "Keep",
+    "rationale": "Core verification logic with filesystem checks, path safety, and pass/fail aggregation.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/runners/local/run-shoot.mjs": {
+    "summary": "Runs a candidate subprocess with timeout and detects seed or mechanism tampering.",
+    "ash": "Keep",
+    "rationale": "Sandboxed execution and genotype hash-diff integrity checks require the Node runtime.",
+    "kind": "CLI tool"
+  },
+  "mechanism/growth/runners/progress.mjs": {
+    "summary": "Aggregates events, memory, shoots, modules, proposals, and tasks into a progress summary.",
+    "ash": "Keep",
+    "rationale": "Data aggregation across many state files; legitimate computation/data operation.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/steering/actions/arena.mjs": {
+    "summary": "Computes arena deficits, leading arena, signals, and guidance from seed and state.",
+    "ash": "Keep",
+    "rationale": "Imported computation library for arena scoring and guidance generation.",
+    "kind": "library"
+  },
+  "mechanism/growth/steering/actions/inspect.mjs": {
+    "summary": "Verifies genotype, evaluates active shoot, and summarizes steering state and candidates.",
+    "ash": "Partial",
+    "rationale": "Substantial aggregation overlaps evaluate-shoot; core evaluation/state checks stay mjs.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/steering/actions/unit-run.mjs": {
+    "summary": "Builds steering prompts, leases budget, runs an LLM unit, validates the choice, writes metadata.",
+    "ash": "Partial",
+    "rationale": "Ash ask could cover simple single-shot calls; tournament, budget, validation, and writes stay mjs.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/steering/actions/write-decision.mjs": {
+    "summary": "Assembles the decision record from arguments and metadata, persists latest decision and event.",
+    "ash": "Partial",
+    "rationale": "Mostly persistence glue; could simplify wrapper, but file/event writes stay mjs.",
+    "kind": "leaf action"
+  },
+  "mechanism/growth/steering/units/index.mjs": {
+    "summary": "Steering unit registry mapping names to llm and tournament implementations.",
+    "ash": "Keep",
+    "rationale": "Imported plugin registry module; not an executable flow candidate.",
+    "kind": "library"
+  },
+  "mechanism/growth/steering/units/llm.mjs": {
+    "summary": "LLM steering unit resolving config, calling completeJson, and normalizing usage.",
+    "ash": "Keep",
+    "rationale": "Imported adapter around LLM config, API call, and usage accounting.",
+    "kind": "plugin"
+  },
+  "mechanism/growth/steering/units/tournament.mjs": {
+    "summary": "Runs multiple proposer LLM calls, judges candidates, validates choices, aggregates usage.",
+    "ash": "Keep",
+    "rationale": "Substantial multi-call tournament computation and validation logic.",
+    "kind": "plugin"
+  },
+  "mechanism/runtime/kernel.mjs": {
+    "summary": "CLI kernel for budget lease/settle, snapshots, rollback, and genotype lock/verify.",
+    "ash": "Keep",
+    "rationale": "Stateful runtime CLI with crypto, budget math, and filesystem snapshot logic.",
+    "kind": "CLI tool"
+  },
+  "mechanism/runtime/lib/genotype.mjs": {
+    "summary": "Hashes seed directory trees and manages genotype lock verification.",
+    "ash": "Keep",
+    "rationale": "Core integrity library using crypto, recursive traversal, and hash comparison.",
+    "kind": "library"
+  },
+  "mechanism/runtime/lib/llm.mjs": {
+    "summary": "Loads env, resolves LLM profiles, calls the chat API with retries, normalizes token usage.",
+    "ash": "Keep",
+    "rationale": "API client library with retry, parsing, and usage accounting.",
+    "kind": "library"
+  },
+  "mechanism/runtime/lib/store.mjs": {
+    "summary": "Shared state utilities for paths, arg parsing, JSON/JSONL IO, events, and shoot queries.",
+    "ash": "Keep",
+    "rationale": "Foundational data/filesystem library imported by nearly all mechanism modules.",
+    "kind": "library"
+  },
+  "organisms/target/agents/publishing/email/scripts/browser.mjs": {
+    "summary": "Playwright CDP browser CLI for goto, fill, type, click, eval, and screenshots.",
+    "ash": "Keep",
+    "rationale": "Browser automation API and DOM inspection logic; Ash can orchestrate it as a leaf.",
+    "kind": "CLI tool"
+  },
+  "organisms/target/agents/publishing/email/scripts/register.mjs": {
+    "summary": "Interactive signup helper polls Cloudflare KV email, extracts codes/links, tracks platform state.",
+    "ash": "Keep",
+    "rationale": "Nontrivial KV API, email parsing, state persistence, and interactive terminal flow.",
+    "kind": "CLI tool"
+  },
+  "organisms/target/agents/publishing/tools/publish-progress/scripts/apply-update.mjs": {
+    "summary": "Validates an update draft and merges it into the website updates.json file.",
+    "ash": "Keep",
+    "rationale": "Schema validation, argument parsing, and filesystem JSON persistence; called as a leaf by Ash.",
+    "kind": "leaf action"
+  },
+  "organisms/target/agents/publishing/tools/publish-progress/scripts/prepare-publish.mjs": {
+    "summary": "Builds the editorial context pack with normalized facts, deltas, gaps, lessons, and previous update.",
+    "ash": "Keep",
+    "rationale": "Large data normalization, deduplication, rendering, and filesystem logic; core publishing computation.",
+    "kind": "leaf action"
+  },
+  "organisms/target/agents/publishing/tools/publish-progress/scripts/publish-progress.mjs": {
+    "summary": "Legacy Cloudflare REST KV publisher for progress/latest, progress/events, and progress/digest.",
+    "ash": "Remove",
+    "rationale": "Superseded by the wrangler.mjs pipeline; no current Ash or script callers.",
+    "kind": "leaf action"
+  },
+  "organisms/target/agents/publishing/tools/publish-progress/scripts/record-publish.mjs": {
+    "summary": "Aggregates state, facts, modules, proposals, and updates into the publish-state ledger JSON.",
+    "ash": "Keep",
+    "rationale": "Filesystem reads and cross-state aggregation producing the publication ledger; leaf called by Ash.",
+    "kind": "leaf action"
+  },
+  "organisms/target/agents/publishing/tools/publish-progress/scripts/verify-draft.mjs": {
+    "summary": "Verifies update and digest drafts for schema, grounding, citations, length, and banned style.",
+    "ash": "Keep",
+    "rationale": "Regex parsing, grounding checks, and validation logic are nontrivial computation; Ash invokes it.",
+    "kind": "leaf action"
+  },
+  "organisms/target/agents/publishing/tools/publish-progress/scripts/wrangler.mjs": {
+    "summary": "Wrapper spawning wrangler with loaded .env credentials and caller-relative path resolution.",
+    "ash": "Keep",
+    "rationale": "CLI environment/config wrapper around the external wrangler binary; Ash invokes it as a leaf.",
+    "kind": "leaf action"
+  },
+  "organisms/target/agents/publishing/tools/publish-progress/scripts/write-digest.mjs": {
+    "summary": "Validates digest markdown and writes it to the public digest file.",
+    "ash": "Keep",
+    "rationale": "Filesystem write and validation leaf; Ash cannot perform file I/O directly.",
+    "kind": "leaf action"
+  },
+  "organisms/target/agents/publishing/website/astro.config.mjs": {
+    "summary": "Astro static site configuration with custom domain and Tailwind Vite plugin.",
+    "ash": "Keep",
+    "rationale": "Framework build config plugin; must remain JavaScript for Astro tooling.",
+    "kind": "config"
+  },
+  "organisms/target/agents/social-media/scripts/bluesky.mjs": {
+    "summary": "Bluesky API CLI for posting threads, uploading images, deleting, and listing posts.",
+    "ash": "Keep",
+    "rationale": "AT Protocol API calls, thread parsing, image upload, and grapheme validation logic.",
+    "kind": "CLI tool"
+  },
+  "organisms/target/agents/social-media/scripts/lib.mjs": {
+    "summary": "Shared social-media library for args, env loading, frontmatter parsing, and grapheme counting.",
+    "ash": "Keep",
+    "rationale": "Reusable parsing and setup library imported by multiple social scripts.",
+    "kind": "library"
+  },
+  "organisms/target/agents/social-media/scripts/linkedin.mjs": {
+    "summary": "Playwright CDP script posting text to LinkedIn through browser automation.",
+    "ash": "Keep",
+    "rationale": "Browser automation with selectors, keyboard input, and session handling; nontrivial API logic.",
+    "kind": "CLI tool"
+  },
+  "organisms/target/agents/social-media/scripts/llm.mjs": {
+    "summary": "Resolves LLM profiles from env and provides retrying JSON completion calls.",
+    "ash": "Keep",
+    "rationale": "Reusable library handling env selection, HTTP retries, and response parsing; shared by scripts.",
+    "kind": "library"
+  },
+  "organisms/target/agents/social-media/scripts/medium.mjs": {
+    "summary": "Playwright CDP publisher parsing markdown drafts and posting to Medium with tags.",
+    "ash": "Keep",
+    "rationale": "Markdown block planning, browser automation, and Medium editor interaction logic.",
+    "kind": "CLI tool"
+  },
+  "organisms/target/agents/social-media/scripts/reddit-agent.mjs": {
+    "summary": "Browser agent scans subreddit, LLM drafts comments, enforces caps, optionally posts.",
+    "ash": "Partial",
+    "rationale": "Could split orchestration into an Ash flow later, but scraping, LLM drafting glue, and rate-limit state stay mjs.",
+    "kind": "CLI tool"
+  },
+  "organisms/target/candidates/fact-digest.mjs": {
+    "summary": "Reads accepted facts and writes a markdown fact digest output file.",
+    "ash": "Keep",
+    "rationale": "Candidate module performing state reads and filesystem output; invoked by the mechanism as a module.",
+    "kind": "candidate script"
+  },
+  "organisms/target/candidates/public-digest.mjs": {
+    "summary": "Filters public-tagged facts and writes a curated public markdown digest.",
+    "ash": "Keep",
+    "rationale": "Tag filtering and state/filesystem output logic inside a candidate module.",
+    "kind": "candidate script"
+  },
+  "organisms/target/connectors/bluesky.mjs": {
+    "summary": "Collects Bluesky profile metrics and per-post engagement via the public AT Protocol API.",
+    "ash": "Keep",
+    "rationale": "HTTP API fetching and feed aggregation logic loaded by the perception connector runner.",
+    "kind": "plugin"
+  },
+  "organisms/target/connectors/donations.mjs": {
+    "summary": "Fetches the public donation feed and emits formatted totals and recent supporter signals.",
+    "ash": "Keep",
+    "rationale": "External API call, currency formatting, and signal construction logic.",
+    "kind": "plugin"
+  },
+  "organisms/target/connectors/human.mjs": {
+    "summary": "Reads completed human task files and emits provenance-tagged result signals.",
+    "ash": "Keep",
+    "rationale": "Filesystem scanning, JSON parsing, and signal construction for task state.",
+    "kind": "plugin"
+  },
+  "organisms/target/connectors/medium.mjs": {
+    "summary": "Fetches the Medium RSS feed and parses story titles into perception signals.",
+    "ash": "Keep",
+    "rationale": "HTTP fetch and XML regex parsing logic for connector signals.",
+    "kind": "plugin"
+  },
+  "organisms/target/connectors/reddit.mjs": {
+    "summary": "Fetches Reddit public profile JSON and emits karma profile signals.",
+    "ash": "Keep",
+    "rationale": "API connector implementation; currently disabled in the manifest but not obsolete code.",
+    "kind": "plugin"
+  },
+  "organisms/target/connectors/stripe.mjs": {
+    "summary": "Collects Stripe account, balance, and recent charges with money formatting.",
+    "ash": "Keep",
+    "rationale": "Stripe API calls, aggregation, secret handling, and currency formatting logic.",
+    "kind": "plugin"
+  },
+  "organisms/target/connectors/youtube.mjs": {
+    "summary": "Fetches the YouTube channel RSS feed and parses uploaded video titles into signals.",
+    "ash": "Keep",
+    "rationale": "HTTP fetch and XML parsing logic for perception connector signals.",
+    "kind": "plugin"
+  },
+  "scripts/inventory-mjs.mjs": {
+    "summary": "Walks the repo for non-test .mjs files, annotates them from this notes file, writes the markdown inventory.",
+    "ash": "Keep",
+    "rationale": "Filesystem traversal, parsing, and report generation CLI; Ash lacks computation/mutable state.",
+    "kind": "CLI tool"
+  },
+  "seeds/flora/evaluators/fitness.mjs": {
+    "summary": "Reads state facts/inferences/shoots, computes weighted fitness score and metrics JSON.",
+    "ash": "Keep",
+    "rationale": "Seed evaluator plugin with scoring computation invoked by Ash actions; must remain callable .mjs.",
+    "kind": "plugin"
+  }
+}
