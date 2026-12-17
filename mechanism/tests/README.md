@@ -20,3 +20,5 @@ Coverage:
 - Genotype lock: evaluator/seed changes require explicit gardener re-lock
 - Shoot runner rejects candidates that modify seed or mechanism files
 - Abscission: failed tender shoot recycled into lessons
+- Growth arenas: root/leaf/ops deficits passed to steering; ops definition and human policy in seed
+- Human tasks: gated-platform enforcement, task completion, feedback facts, and human-shoot lignification

@@ -76,5 +76,66 @@
       "judge_max_tokens": 8000,
       "judge_model": "deepseek-v4-pro"
     }
+  },
+  "arenas": {
+    "root": {
+      "label": "Root growth \u2014 nutrient seeking",
+      "description": "Expand sensing and feedback capabilities: connectors, provenance, host/public signal capture.",
+      "budget_weight": 0.4,
+      "min_facts": 20,
+      "min_connectors": 5,
+      "signals": [
+        "fact coverage",
+        "connector health",
+        "unresolved questions",
+        "feedback captured"
+      ]
+    },
+    "leaf": {
+      "label": "Leaf growth \u2014 sunlight seeking",
+      "description": "Convert capabilities and facts into high-value public artifacts, exposure, and donations.",
+      "budget_weight": 0.4,
+      "min_external_signals": 3,
+      "signals": [
+        "reach",
+        "engagement",
+        "donations",
+        "published artifacts"
+      ]
+    },
+    "ops": {
+      "label": "Ops growth \u2014 stem and maintenance",
+      "description": "Dynamic set of regularly repeated, low-cognition operational responsibilities; prefer deterministic coded logic.",
+      "budget_weight": 0.2,
+      "min_ops_modules": 1,
+      "signals": [
+        "reliability",
+        "failures prevented",
+        "manual steps removed",
+        "stale state"
+      ]
+    }
+  },
+  "human_policy": {
+    "principle": "Use human tasks only when a platform or action is not automation-friendly; API-capable work must use connectors or agents.",
+    "human_gated_platforms": [
+      "linkedin",
+      "reddit",
+      "youtube",
+      "x",
+      "instagram",
+      "tiktok",
+      "facebook",
+      "threads"
+    ],
+    "task_types": [
+      "post",
+      "publish",
+      "upload",
+      "reply",
+      "verify",
+      "approve"
+    ],
+    "feedback": "Completed human tasks must return the permalink and any likes, dislikes, comments, views, or other response metrics so perception records them as provenance-tagged facts."
   }
 }

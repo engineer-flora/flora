@@ -92,16 +92,35 @@ export function lignify(p, shoot, evaluation, { repoRoot }) {
   const moduleId = shoot.candidate.id;
   const moduleDir = path.join(p.modules, moduleId);
   fs.mkdirSync(moduleDir, { recursive: true });
-  const candidateSource = path.resolve(repoRoot, shoot.candidate.entrypoint);
-  const moduleEntry = path.join(moduleDir, 'entry.mjs');
-  if (fs.existsSync(candidateSource)) copyModuleEntry(candidateSource, moduleDir, repoRoot);
+  const candidateSource = shoot.candidate.entrypoint
+    ? path.resolve(repoRoot, shoot.candidate.entrypoint)
+    : null;
+  let moduleEntry = null;
+  if (candidateSource && fs.existsSync(candidateSource)) {
+    moduleEntry = path.join(moduleDir, 'entry.mjs');
+    copyModuleEntry(candidateSource, moduleDir, repoRoot);
+  } else if (shoot.candidate.taskId) {
+    const taskFile = path.join(p.tasks, `${shoot.candidate.taskId}.json`);
+    if (fs.existsSync(taskFile)) {
+      moduleEntry = path.join(moduleDir, 'task.json');
+      fs.copyFileSync(taskFile, moduleEntry);
+    }
+  }
   const moduleRecord = {
     id: moduleId,
     title: shoot.title,
     status: 'lignified',
+    kind: shoot.candidate.kind || null,
+    implementation: shoot.candidate.implementation || null,
+    platform: shoot.candidate.platform || null,
+    taskId: shoot.candidate.taskId || null,
     shootId: shoot.id,
-    source: path.relative(repoRoot, candidateSource),
-    entrypoint: path.relative(repoRoot, moduleEntry),
+    source: candidateSource && fs.existsSync(candidateSource)
+      ? path.relative(repoRoot, candidateSource)
+      : shoot.candidate.taskId
+        ? `human-task:${shoot.candidate.taskId}`
+        : 'unknown',
+    entrypoint: moduleEntry ? path.relative(repoRoot, moduleEntry) : '',
     lignifiedAt: nowIso(),
     runs: shoot.runs?.length || 0,
     evaluation: evaluation || shoot.evaluation || null,

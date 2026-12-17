@@ -6,42 +6,73 @@
       "source": "stripe:api",
       "module": "stripe.mjs",
       "enabled": true,
-      "tags": ["finance", "donations", "stripe"]
+      "tags": [
+        "finance",
+        "donations",
+        "stripe"
+      ]
     },
     {
       "id": "donations",
       "source": "api.flora.sarl:donations",
       "module": "donations.mjs",
       "enabled": true,
-      "tags": ["finance", "donations", "public-feed"]
+      "tags": [
+        "finance",
+        "donations",
+        "public-feed"
+      ]
     },
     {
       "id": "bluesky",
       "source": "bluesky:public-api",
       "module": "bluesky.mjs",
       "enabled": true,
-      "tags": ["social", "bluesky"]
+      "tags": [
+        "social",
+        "bluesky"
+      ]
     },
     {
       "id": "medium",
       "source": "medium:rss",
       "module": "medium.mjs",
       "enabled": true,
-      "tags": ["publishing", "medium"]
+      "tags": [
+        "publishing",
+        "medium"
+      ]
     },
     {
       "id": "youtube",
       "source": "youtube:rss",
       "module": "youtube.mjs",
       "enabled": true,
-      "tags": ["publishing", "youtube"]
+      "tags": [
+        "publishing",
+        "youtube"
+      ]
     },
     {
       "id": "reddit",
       "source": "reddit:public-json",
       "module": "reddit.mjs",
       "enabled": false,
-      "tags": ["social", "reddit"]
+      "tags": [
+        "social",
+        "reddit"
+      ]
+    },
+    {
+      "id": "human-tasks",
+      "source": "human:tasks",
+      "module": "human.mjs",
+      "enabled": true,
+      "tags": [
+        "human",
+        "feedback",
+        "external-response"
+      ]
     }
   ]
 }

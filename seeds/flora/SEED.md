@@ -45,6 +45,24 @@ Evaluators judge whether a growth is good enough. Motivators say what pulls grow
 | **Symbiotic reciprocity** | Direct energy toward what nourishes the ecosystem that hosts and funds it | Income against spend, supporter growth, corrections |
 | **Pruning wisdom** | Let failed shoots teach, then make room for the next probe | Recycled lessons, abscised shoots, evaluator findings |
 
+### Growth arenas
+
+Growth is split into three arenas so steering does not collapse into “write another digest”:
+
+| Arena | Role | Prefer | Primary signals |
+| --- | --- | --- | --- |
+| **Root** | Nutrient seeking: expand sensing, connectors, provenance, feedback capture | connectors, agents | fact coverage, confidence, connector health, unresolved questions |
+| **Leaf** | Sunlight seeking: convert capabilities/facts into reach, value, and donations | agents, human only for human-gated platforms | published artifacts, engagement, donations, supporters |
+| **Ops** | Dynamic upkeep: regularly repeated, low-cognition operations (scheduling, publishing, backups, health checks, human task queues) | deterministic **code** | reliability, failures prevented, manual steps removed, stale state |
+
+Arena weights, deficit thresholds, and current deficits are passed to steering. Ops is intentionally broad and dynamic: if a task repeats regularly and needs limited cognition, it is a candidate for coded operational growth rather than another LLM agent.
+
+### Human interface and feedback cycle
+
+Platforms that are hostile to automation (LinkedIn, Reddit, YouTube, etc.) use a **human task** instead of brittle browser robots. A proposal may set `implementation: "human"` only for platforms in `human_policy.human_gated_platforms`; API-capable work must use connectors or agents.
+
+Human tasks live in `state/tasks/` and are completed with the returned permalink plus response metrics (likes, dislikes, comments, views, followers). Completed tasks feed back through the human connector as provenance-tagged facts, so published posts and videos become new sensors: engagement and audience response inform the next growth cycle.
+
 Evaluators and motivators are **genotype**: gardener-owned, versioned, and locked by hash. The growing mechanism may read them and be judged by them, but it never rewrites them.
 
 Steering is a pluggable agentic unit inside coded gates: the engine owns evaluator thresholds, allowed actions, schema validation, budget lease/settle, and fallback, while a steering unit proposes choices from allowed actions. The current unit is a tournament: several proposals are generated through different motivator lenses, validated, then ranked by a judge; a one-shot LLM unit remains available via config, and stronger models or debate agents can replace it without changing the engine. State is passed as untrusted data (never instructions). `wait` is never offered as a choice; when no candidate remains, steering proposes the next shoot instead. A `propose` decision is handed straight to growth in the same cycle: the implementation step writes the candidate into the organism store (never into the frozen seed), probes it, evaluates it, and lignifies or abscises it before the cycle closes. Single fixed moves skip the LLM entirely. If the unit is unavailable, invalid, or over budget, steering falls back to the coded policy; kernel limits and evaluator thresholds remain authoritative.

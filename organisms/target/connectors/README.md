@@ -31,3 +31,4 @@ Rules:
 - `medium.mjs` — Medium RSS published stories
 - `youtube.mjs` — YouTube channel RSS uploaded videos
 - `reddit.mjs` — scaffolded public JSON connector; disabled because server IP gets HTTP 403 (can be replaced with browser snapshot or enabled from a residential network)
+- `human.mjs` — completed human tasks (permalink, notes, likes/dislikes/comments/metrics) returned as provenance-tagged external-response facts

@@ -5,7 +5,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process';
 import http from 'node:http';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(here, '../..');
@@ -426,6 +426,9 @@ test('LLM steering chooses among allowed candidates and settles rough token cred
     assert.ok(received.messages[0].content.includes('untrusted data'));
     const userPayload = JSON.parse(received.messages[1].content);
     assert.ok(!userPayload.allowedActions.includes('wait'));
+    assert.ok(userPayload.arenaState);
+    assert.equal(typeof userPayload.arenaState.deficits.ops, 'number');
+    assert.ok(userPayload.seed.arenas.ops.description.includes('low-cognition'));
     const budget = readJson(path.join(stateDir, 'kernel/budget.json'));
     assert.equal(budget.used, 2);
     const events = fs.readFileSync(path.join(stateDir, 'events.jsonl'), 'utf8');
@@ -789,6 +792,163 @@ test('propose is implemented, probed, evaluated and lignified in one cycle witho
     assert.match(events, /shoot_lignified/);
   } finally {
     server.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('human implementation is rejected unless platform is human-gated', async () => {
+  const dir = tempState();
+  const stateDir = path.join(dir, 'state');
+  const server = http.createServer((req, res) => {
+    let body = '';
+    req.on('data', (chunk) => {
+      body += chunk;
+    });
+    req.on('end', () => {
+      const content = JSON.stringify({
+        action: 'propose',
+        candidateId: null,
+        reason: 'post to slack',
+        expectedValue: 'slack post',
+        confidence: 0.5,
+        proposal: {
+          id: 'slack-post',
+          title: 'Post to Slack',
+          description: 'Post a progress update to Slack.',
+          kind: 'leaf',
+          implementation: 'human',
+          platform: 'slack',
+        },
+      });
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({
+        model: 'mock-steer',
+        choices: [{ message: { content } }],
+        usage: { prompt_tokens: 100, completion_tokens: 50, total_tokens: 150 },
+      }));
+    });
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  try {
+    const port = server.address().port;
+    const env = {
+      ...process.env,
+      FLORA_STEERING_MODE: 'llm',
+      STEER_LLM: 'mock',
+      LLM_MOCK_ENDPOINT: `http://127.0.0.1:${port}/v1/chat/completions`,
+      LLM_MOCK_MODEL: 'mock-steer',
+      LLM_MOCK_API_KEY: 'test-key',
+    };
+    const result = await runSteerAsync(stateDir, env);
+    assert.equal(result.status, 0, result.stderr);
+    const decision = readJson(path.join(stateDir, 'decisions/latest.json'));
+    assert.equal(decision.steering.source, 'coded-fallback');
+    assert.equal(decision.action, 'wait');
+    const events = fs.readFileSync(path.join(stateDir, 'events.jsonl'), 'utf8');
+    assert.match(events, /human implementation is only allowed for human-gated platforms/);
+  } finally {
+    server.close();
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('human task creation, completion, feedback facts, and same-flow lignification', async () => {
+  const dir = tempState();
+  const stateDir = path.join(dir, 'state');
+  fs.mkdirSync(path.join(stateDir, 'memory'), { recursive: true });
+  fs.mkdirSync(path.join(stateDir, 'decisions'), { recursive: true });
+  for (let i = 0; i < 5; i++) {
+    fs.appendFileSync(
+      path.join(stateDir, 'memory/facts.jsonl'),
+      JSON.stringify({
+        id: `fact-${i}`,
+        ts: '2026-01-01T00:00:00.000Z',
+        kind: 'fact',
+        text: `Accepted fact ${i}`,
+        source: 'test:fixture',
+        confidence: 1,
+        tags: ['protocol'],
+      }) + '\n',
+    );
+  }
+  fs.writeFileSync(
+    path.join(stateDir, 'decisions/latest.json'),
+    JSON.stringify({
+      id: 'decision-human',
+      ts: '2026-01-01T00:00:00.000Z',
+      action: 'propose',
+      reason: 'Share progress on LinkedIn where automation is not reliable.',
+      proposal: {
+        id: 'linkedin-progress-post',
+        title: 'LinkedIn progress post',
+        description: 'Publish a truthful progress post on LinkedIn.',
+        kind: 'leaf',
+        implementation: 'human',
+        platform: 'linkedin',
+        expectedSignal: 'permalink, likes, comments',
+        expectedArtifact: 'Published LinkedIn post URL',
+      },
+      expectedValue: 'First human-gated exposure',
+    }),
+  );
+  try {
+    const created = runLifecycle(stateDir);
+    assert.equal(created.status, 0, created.stderr);
+    const taskFiles = fs.readdirSync(path.join(stateDir, 'tasks')).filter((n) => n.endsWith('.json'));
+    assert.equal(taskFiles.length, 1);
+    const task = readJson(path.join(stateDir, 'tasks', taskFiles[0]));
+    assert.equal(task.status, 'open');
+    assert.equal(task.platform, 'linkedin');
+    const shootFilesBefore = fs.readdirSync(path.join(stateDir, 'shoots')).filter((n) => n.endsWith('.json'));
+    assert.equal(shootFilesBefore.length, 1);
+    const shootBefore = readJson(path.join(stateDir, 'shoots', shootFilesBefore[0]));
+    assert.equal(shootBefore.status, 'awaiting_human');
+
+    const completed = spawnSync(
+      'node',
+      [
+        'mechanism/growth/human/task.mjs',
+        'complete',
+        '--state-dir',
+        stateDir,
+        '--task-id',
+        task.id,
+        '--url',
+        'https://www.linkedin.com/posts/test-progress',
+        '--note',
+        'Posted from the Digital Flora profile',
+        '--metrics',
+        JSON.stringify({ likes: 5, comments: 2, dislikes: 0 }),
+      ],
+      { cwd: repoRoot, encoding: 'utf8' },
+    );
+    assert.equal(completed.status, 0, completed.stderr);
+    const completedResult = JSON.parse(completed.stdout);
+    assert.equal(completedResult.ok, true);
+    const shootAfter = readJson(path.join(stateDir, 'shoots', shootFilesBefore[0]));
+    assert.equal(shootAfter.status, 'tender_shoot');
+    assert.equal(shootAfter.runs.length, 1);
+
+    const humanConnector = (await import(pathToFileURL(path.join(repoRoot, 'organisms/target/connectors/human.mjs')).href)).default;
+    const signals = await humanConnector.collect({ stateDir });
+    assert.ok(signals.some((signal) => signal.text.includes('https://www.linkedin.com/posts/test-progress')));
+    assert.ok(signals.some((signal) => signal.text.includes('likes') && signal.text.includes('5')));
+    assert.ok(signals.some((signal) => signal.text.includes('comments') && signal.text.includes('2')));
+    assert.ok(signals.every((signal) => signal.kind === 'fact'));
+
+    const steer = runSteerSync(stateDir);
+    assert.equal(steer.status, 0, steer.stderr);
+    const decision = readJson(path.join(stateDir, 'decisions/latest.json'));
+    assert.equal(decision.action, 'lignify');
+    const apply = runLifecycle(stateDir);
+    assert.equal(apply.status, 0, apply.stderr);
+    const moduleRecord = readJson(path.join(stateDir, 'modules/linkedin-progress-post.json'));
+    assert.equal(moduleRecord.status, 'lignified');
+    assert.equal(moduleRecord.kind, 'leaf');
+    assert.equal(moduleRecord.implementation, 'human');
+    assert.equal(moduleRecord.platform, 'linkedin');
+    assert.ok(fs.existsSync(path.join(stateDir, 'modules/linkedin-progress-post/task.json')));
+  } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });

@@ -33,6 +33,10 @@ const proposalFiles = fs.existsSync(p.proposals)
   ? fs.readdirSync(p.proposals).filter((name) => name.endsWith('.json'))
   : [];
 const proposals = proposalFiles.map((name) => readJson(path.join(p.proposals, name))).filter(Boolean);
+const taskFiles = fs.existsSync(p.tasks)
+  ? fs.readdirSync(p.tasks).filter((name) => name.endsWith('.json'))
+  : [];
+const tasks = taskFiles.map((name) => readJson(path.join(p.tasks, name))).filter(Boolean);
 const latestDecision = readJson(path.join(p.decisions, 'latest.json'), null);
 const publicEvents = events.map((event) => ({
   ts: event.ts,
@@ -71,6 +75,17 @@ const summary = {
     total: modules.length,
     active: modules.filter((module) => module.status === 'lignified').length,
     ids: modules.map((module) => module.id),
+    byArena: {
+      root: modules.filter((module) => module.kind === 'root').length,
+      leaf: modules.filter((module) => module.kind === 'leaf').length,
+      ops: modules.filter((module) => module.kind === 'ops').length,
+    },
+  },
+  humanTasks: {
+    total: tasks.length,
+    open: tasks.filter((task) => task.status === 'open' || task.status === 'claimed').length,
+    done: tasks.filter((task) => task.status === 'done').length,
+    ids: tasks.filter((task) => task.status !== 'done').map((task) => task.id),
   },
   proposals: {
     total: proposals.length,

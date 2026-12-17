@@ -12,6 +12,9 @@ interface DecisionView {
   shootId: text
   candidateId: text
   proposalId: text
+  proposalKind: text
+  proposalImplementation: text
+  proposalPlatform: text
 }
 
 interface ActionResult {
@@ -49,6 +52,10 @@ code read-decision(state_dir: text) -> DecisionView {
 
 code lease-action(state_dir: text, seed_dir: text, action: text) -> LeaseView {
   run "node mechanism/growth/lifecycle/actions/lease.mjs --state-dir {state_dir} --seed-dir {seed_dir} --action {action}"
+}
+
+code create-human-task(state_dir: text, seed_dir: text) -> ActionResult {
+  run "node mechanism/growth/human/create.mjs --state-dir {state_dir} --seed-dir {seed_dir}"
 }
 
 code wait-action(state_dir: text, seed_dir: text, reason: text) -> ActionResult {
@@ -104,26 +111,31 @@ flow run-abscise(state_dir: text, seed_dir: text, decision: DecisionView) -> Act
 }
 
 flow run-proposal(state_dir: text, seed_dir: text) -> ActionResult {
-  lease = lease-action(state_dir, seed_dir, "propose")
-  if not lease.ok: return wait-action(state_dir, seed_dir, "budget-denied")
-  impl = implement(state_dir, seed_dir)
-  if not impl.ok:
-    return { action: "propose", ok: false, status: "implementation_failed", shootId: "", candidateId: "", moduleId: "", reason: impl.error }
-  shoot = probe-candidate(state_dir, seed_dir, impl.candidateId)
-  if not shoot.ok {
-    pruned-failed = abscise-action(state_dir, seed_dir, shoot.shootId, "implemented candidate run failed")
-    return { action: "propose", ok: false, status: pruned-failed.status, shootId: pruned-failed.shootId, candidateId: pruned-failed.candidateId, moduleId: "", reason: pruned-failed.reason }
-  }
-  evaluation = evaluate-shoot(state_dir, seed_dir, shoot.shootId)
-  thresholds = read-thresholds(seed_dir)
-  if evaluation.score >= thresholds.lignify and evaluation.runs >= thresholds.minRuns {
-    grown = lignify-action(state_dir, seed_dir, shoot.shootId)
-    return { action: "propose", ok: true, status: grown.status, shootId: grown.shootId, candidateId: grown.candidateId, moduleId: grown.moduleId, reason: "" }
-  } else if evaluation.score <= thresholds.abscise {
-    pruned = abscise-action(state_dir, seed_dir, shoot.shootId, "score <= abscise threshold")
-    return { action: "propose", ok: true, status: pruned.status, shootId: pruned.shootId, candidateId: pruned.candidateId, moduleId: "", reason: pruned.reason }
+  decision = read-decision(state_dir)
+  if decision.proposalImplementation is "human" {
+    return create-human-task(state_dir, seed_dir)
   } else {
-    return { action: "propose", ok: true, status: "tender_shoot", shootId: shoot.shootId, candidateId: shoot.candidateId, moduleId: "", reason: "" }
+    lease = lease-action(state_dir, seed_dir, "propose")
+    if not lease.ok: return wait-action(state_dir, seed_dir, "budget-denied")
+    impl = implement(state_dir, seed_dir)
+    if not impl.ok:
+      return { action: "propose", ok: false, status: "implementation_failed", shootId: "", candidateId: "", moduleId: "", reason: impl.error }
+    shoot = probe-candidate(state_dir, seed_dir, impl.candidateId)
+    if not shoot.ok {
+      pruned-failed = abscise-action(state_dir, seed_dir, shoot.shootId, "implemented candidate run failed")
+      return { action: "propose", ok: false, status: pruned-failed.status, shootId: pruned-failed.shootId, candidateId: pruned-failed.candidateId, moduleId: "", reason: pruned-failed.reason }
+    }
+    evaluation = evaluate-shoot(state_dir, seed_dir, shoot.shootId)
+    thresholds = read-thresholds(seed_dir)
+    if evaluation.score >= thresholds.lignify and evaluation.runs >= thresholds.minRuns {
+      grown = lignify-action(state_dir, seed_dir, shoot.shootId)
+      return { action: "propose", ok: true, status: grown.status, shootId: grown.shootId, candidateId: grown.candidateId, moduleId: grown.moduleId, reason: "" }
+    } else if evaluation.score <= thresholds.abscise {
+      pruned = abscise-action(state_dir, seed_dir, shoot.shootId, "score <= abscise threshold")
+      return { action: "propose", ok: true, status: pruned.status, shootId: pruned.shootId, candidateId: pruned.candidateId, moduleId: "", reason: pruned.reason }
+    } else {
+      return { action: "propose", ok: true, status: "tender_shoot", shootId: shoot.shootId, candidateId: shoot.candidateId, moduleId: "", reason: "" }
+    }
   }
 }
 

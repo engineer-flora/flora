@@ -16,5 +16,8 @@ console.log(
     shootId: String(decision.shootId || ''),
     candidateId: String(decision.candidate?.id || ''),
     proposalId: String(decision.proposal?.id || ''),
+    proposalKind: String(decision.proposal?.kind || ''),
+    proposalImplementation: String(decision.proposal?.implementation || 'agent'),
+    proposalPlatform: String(decision.proposal?.platform || ''),
   }),
 );
