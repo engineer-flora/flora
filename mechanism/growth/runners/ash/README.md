@@ -1,6 +1,6 @@
 # Ash Runner
 
-`01-growth-cycle.ash` runs one fixture-input growth cycle. `02-observed-growth-cycle.ash` first collects live signals through the perception connector abstraction (`organisms/target/connectors/manifest.json`) and then runs the same cycle.
+`01-growth-cycle.ash` runs one fixture-input growth cycle. `02-observed-growth-cycle.ash` first collects live signals through the perception connector abstraction (`organisms/target/connectors/manifest.json`) and then runs the same cycle. `03-observed-cycle-and-publish.ash` runs the observed cycle and then publishes the resulting progress/events/digest to the website KV in one operation.
 
 These are orchestration shells using the Ash language. Ash is the orchestration skeleton at every level: runners compose stage flows, `lifecycle.ash` owns action branching and growth transitions, and `implement.ash` owns the opencode implementation task. Node scripts are leaf commands (deterministic state I/O, kernel calls, evaluation, prompt preparation, finalization). The Ash entrypoints are executable (`#!/usr/bin/env ash`).
 
@@ -28,6 +28,17 @@ ash run mechanism/growth/runners/ash/02-observed-growth-cycle.ash \
 ```
 
 It runs `collect.mjs` (loads connector manifest from the organism target), writes `state/inbox/latest.json`, then feeds that file into perception/memory before steering/lifecycle.
+
+## Observed cycle + website publish
+
+```bash
+ash run mechanism/growth/runners/ash/03-observed-cycle-and-publish.ash \
+  --input '{"state_dir":"organisms/target/state"}'
+```
+
+Same as the observed cycle, plus a final `publish-site` step imported from `organisms/target/agents/publishing/tools/publish-progress/publish-progress.ash`. That Ash pipeline builds a normalized editorial context pack (`prepare-publish.mjs`: deduped facts with provenance, deltas since the last recorded publish, gaps, lessons, previous update), asks the configured LLM twice using `prompts/style.md` + `prompts/update.md` / `prompts/digest.md`, verifies each draft with `verify-draft.mjs` (numbers/URLs grounded, citations, style bans, lengths) and retries once with a repair prompt on violations, applies them (`apply-update.mjs`, `write-digest.mjs`), pushes `progress/latest`, `progress/events` and `progress/digest` with `wrangler kv key put`, builds the Astro site, runs `wrangler deploy`, and records the publication ledger (`record-publish.mjs` → `state/outputs/publish/publish-state.json`).
+
+Inputs: `publish_kv` (default `true`), `deploy_site` (default `true`), `site_dir`, `tool_dir`, `namespace_id`, and `publish` (default `true`; pass `false` to run only the cycle). The pipeline needs `LLM_DEEPSEEK_BASE_URL` + `LLM_DEEPSEEK_API_KEY` for `ask` and `cloudflare_token` for wrangler. If publishing fails the operation exits non-zero after the cycle state has been written locally.
 
 ## Flow map
 

@@ -74,8 +74,13 @@ ash run mechanism/growth/runners/ash/01-growth-cycle.ash \
 ash run mechanism/growth/runners/ash/02-observed-growth-cycle.ash \
   --input '{"state_dir":"organisms/target/state"}'
 
-# Publish local progress/digest/events to the website KV
-ash run organisms/target/agents/publishing/website/publish-progress.ash \
+# Run the observed cycle, write a dated update + digest with Ash `ask`, then publish to Cloudflare
+ash run mechanism/growth/runners/ash/03-observed-cycle-and-publish.ash \
+  --input '{"state_dir":"organisms/target/state"}'
+
+# Run the publish pipeline only: context pack → Ash `ask` writes + verifies update + digest →
+# wrangler puts KV keys and deploys the site
+ash run organisms/target/agents/publishing/tools/publish-progress/publish-progress.ash \
   --input '{"state_dir":"organisms/target/state"}'
 ```
 

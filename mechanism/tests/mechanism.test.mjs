@@ -110,7 +110,7 @@ function readJson(file) {
 }
 
 test('ash flow validates syntax', () => {
-  for (const file of [flow, 'mechanism/growth/runners/ash/02-observed-growth-cycle.ash']) {
+  for (const file of [flow, 'mechanism/growth/runners/ash/02-observed-growth-cycle.ash', 'mechanism/growth/runners/ash/03-observed-cycle-and-publish.ash', 'organisms/target/agents/publishing/tools/publish-progress/publish-progress.ash']) {
     const result = spawnSync('ash', ['check', file], { cwd: repoRoot, encoding: 'utf8' });
     assert.equal(result.status, 0, `${file}: ${result.stderr}`);
     assert.match(result.stdout, /ok/);

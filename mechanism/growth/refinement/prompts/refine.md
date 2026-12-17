@@ -55,36 +55,36 @@ Write valid JSON to the exact absolute path `paths.specFile` (identified by `pat
 Required content in the JSON:
 
 ```json
-{
+{{
   "proposalId": "<from handoff>",
   "feasible": true,
   "kind": "root | leaf | ops",
   "implementation": "code | agent | human",
-  "value": {
+  "value": {{
     "recipient": "who consumes the result and the observable change for them",
     "endToEndFlow": "trigger → input → processing → output → integration → feedback",
     "whyItMatters": "concrete value and why this is not busywork"
-  },
-  "deliverable": {
+  }},
+  "deliverable": {{
     "type": "artifact | human_task",
     "files": ["outputs/<id>.md"],
     "integration": ["exact integration point: output consumer, task queue, website/API, feedback path"]
-  },
-  "scope": {
+  }},
+  "scope": {{
     "in": ["specific outcome in scope"],
     "out": ["explicit non-goal"]
-  },
-  "permissions": { "writes": ["allowed paths"], "network": [] },
+  }},
+  "permissions": {{ "writes": ["allowed paths"], "network": [] }},
   "acceptance": [
-    { "id": "A1", "type": "artifact_exists", "path": "outputs/<id>.md" },
-    { "id": "A2", "type": "artifact_contains", "path": "outputs/<id>.md", "includes": ["required evidence string"] }
+    {{ "id": "A1", "type": "artifact_exists", "path": "outputs/<id>.md" }},
+    {{ "id": "A2", "type": "artifact_contains", "path": "outputs/<id>.md", "includes": ["required evidence string"] }}
   ],
   "failureMode": "honest behavior when data/API is missing; never invent facts",
   "nonGoals": ["anti-patterns this must not become"]
-}
+}}
 ```
 
-For `feasible: false`, write `{ "proposalId": ..., "feasible": false, "reason": "specific gap..." }`.
+For `feasible: false`, write `{{ "proposalId": ..., "feasible": false, "reason": "specific gap..." }}`.
 
 Acceptance criteria should prove the **end-to-end outcome**, not merely that a process exited zero. Prefer at least one artifact/check that demonstrates the recipient-facing output or the feedback loop.
 

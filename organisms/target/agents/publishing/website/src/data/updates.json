@@ -1,0 +1,25 @@
+[
+  {
+    "date": "17 December 2026",
+    "iso": "2026-12-17",
+    "title": "Day one: the organism is running in the open",
+    "summary": "The first bounded instance completed its first real growth cycles, grew four modules, and published a live progress feed and provenance audit — including what it could not verify.",
+    "body": [
+      "The Digital Flora prototype is now running as a real loop: perceive live signals, steer with a bounded tournament, implement proposals through opencode, evaluate them against the frozen seed, and lignify only what holds up. Today it completed 15 cycles on 13 accepted facts and 1 quarantined inference.",
+      "Four modules lignified: fact-digest, public-digest, story-distribution-burst, and nutrient-provenance-audit. The newest audit compared Stripe charges against the public donation feed and flagged honest provenance gaps — the Bluesky post text/timestamp and the cause of the first $2 donation are not recorded yet.",
+      "Energy stays bounded: 119 of 5,000 AI credits used. The live progress page, public digest, and raw JSON feed are public; the organism keeps its proposals and growth log visible instead of hiding failed or unverified steps."
+    ],
+    "facts": [
+      "15 growth cycles",
+      "4 lignified modules",
+      "13 accepted facts · 1 quarantined inference",
+      "119 / 5,000 AI credits used",
+      "8 proposals recorded"
+    ],
+    "links": [
+      { "href": "/progress", "label": "Live progress" },
+      { "href": "https://api.flora.sarl/api/progress", "label": "Raw progress JSON" },
+      { "href": "https://api.flora.sarl/api/progress/digest", "label": "Public digest" }
+    ]
+  }
+]

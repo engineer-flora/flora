@@ -17,7 +17,7 @@ Implement the specification as a self-contained Node.js ESM candidate script at 
 - State layout under `--state-dir`: `memory/facts.jsonl` (fields: text, source, confidence, tags), `memory/inferences.jsonl`, `memory/lessons.jsonl`, `proposals/*.json`, `modules/*.json`, `public/progress.json`, `public/digest.md`, `outputs/`.
 - Write the files required by the specification acceptance criteria (for artifact deliverables normally `<state-dir>/outputs/<id>.md` or `.json`).
 - The specification acceptance criteria are the definition of done. Do not claim success without producing the required artifacts.
-- Print one JSON line to stdout: `{"ok":true,"output":"<path>",...}`.
+- Print one JSON line to stdout: `{{"ok":true,"output":"<path>",...}}`.
 - Hard rules: no network, no `child_process`, no `eval`/`new Function`, no dynamic `import()`/`require()`, no `appendFile`; never write outside `<state-dir>`; only write under `<state-dir>/outputs/` (or `public/` when the spec requires it); never write `memory/`, `proposals/`, or `lessons/`; never modify `seeds/` or `mechanism/`; no external side effects or posting.
 - Be truthful and provenance-grounded: read `facts.jsonl` at runtime and quote sources; do not invent facts. If data is insufficient, write a clear report saying so.
 - If `implementation` is `code` (especially for `kind: ops`), prefer deterministic coded logic: no runtime LLM calls, idempotent, inspectable, repeatable.
