@@ -132,6 +132,7 @@ function buildLlmPrompts() {
     'Proposal implementation must be one of: code (deterministic logic preferred for ops), agent (opencode implementation), human (manual task).',
     'Use implementation "human" ONLY when the platform/action is not automation-friendly and listed in seed.human_policy.human_gated_platforms (for example linkedin, reddit, youtube); include the platform. All API-capable work must use connectors or agents.',
     'Prefer the arena with the highest deficit from arenaState unless a concrete fact justifies another choice.',
+    'Every proposal must aim to deliver end-to-end value to a real recipient or feedback loop, not a toy piece or dangling report.',
     'Completed human tasks return permalinks and response metrics as feedback facts; do not duplicate an open human task for the same platform and purpose.',
     'Keep reason to one or two concrete sentences grounded in the supplied state.',
   ].join('\n');
@@ -140,6 +141,7 @@ function buildLlmPrompts() {
   const stateForLlm = {
     seed: {
       directional_tone: seed.directional_tone || '',
+      core_principle: seed.core_principle || '',
       vision_excerpt: visionExcerpt,
       motivators: seed.motivators || [],
       thresholds,

@@ -94,6 +94,7 @@ const candidate = {
   status: 'implemented',
   origin: 'proposed',
   proposalId: id,
+  specFile: path.relative(repoRoot, path.join(p.root, 'specs', `${id}.json`)).split(path.sep).join('/'),
   createdAt: nowIso(),
   generatedBy: 'opencode',
 };

@@ -46,7 +46,7 @@ The orchestration skeleton is written in [Ash](https://github.com/kenny1125nz/as
 1. `mechanism/growth/runners/ash/02-observed-growth-cycle.ash` collects live signals through organism connectors, perceives them (standardizing provenance and quarantining inferences), then calls the steering and lifecycle flows.
 2. `mechanism/growth/steering/steer.ash` evaluates the active tender shoot, decides allowed actions and whether a steering unit is needed.
 3. Steering units (`mechanism/growth/steering/units/`) are pluggable leaf strategies: one-shot LLM or a multi-proposal tournament with a `deepseek-v4-pro` judge.
-4. `mechanism/growth/lifecycle/lifecycle.ash` branches on the decision. `propose` calls `mechanism/growth/implementation/implement.ash`, which runs `opencode` as an Ash `task`/`agent`, then probes, evaluates, and lignifies or abscises in the same cycle.
+4. `mechanism/growth/lifecycle/lifecycle.ash` branches on the decision. `propose` first calls `mechanism/growth/refinement/refine.ash` to produce a verifiable end-to-end spec, validates it, then calls `mechanism/growth/implementation/implement.ash` (opencode as an Ash `task`/`agent`), probes, runs deterministic acceptance verification, evaluates, and lignifies or abscises in the same cycle.
 5. `snapshot` and `progress` record public state.
 
 Budget is tracked in rough AI credits (≈1,000 tokens): kernel leases are reserved per active action and steering settles to actual token usage. Exhausted budget becomes dormancy.

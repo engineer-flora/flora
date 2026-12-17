@@ -726,6 +726,34 @@ test('propose is implemented, probed, evaluated and lignified in one cycle witho
   });
   const fakeSource = path.join(dir, 'fake-candidate.mjs');
   fs.writeFileSync(fakeSource, `${candidateCode}\n`);
+  const fakeSpecSource = path.join(dir, 'fake-spec.json');
+  fs.writeFileSync(
+    fakeSpecSource,
+    JSON.stringify({
+      proposalId: 'test-probe-summary',
+      feasible: true,
+      kind: 'leaf',
+      implementation: 'agent',
+      value: {
+        recipient: 'a reviewer of the organism outputs',
+        endToEndFlow: 'accepted facts -> candidate script -> outputs/test-probe-summary.md -> reviewer reads the summary',
+        whyItMatters: 'demonstrates a complete, verifiable artifact deliverable',
+      },
+      deliverable: {
+        type: 'artifact',
+        files: ['outputs/test-probe-summary.md'],
+        integration: ['state outputs artifact'],
+      },
+      scope: { in: ['write the summary'], out: ['writing to memory or proposals'] },
+      permissions: { writes: ['outputs/test-probe-summary.md'], network: [] },
+      acceptance: [
+        { id: 'A1', type: 'artifact_exists', path: 'outputs/test-probe-summary.md' },
+        { id: 'A2', type: 'artifact_contains', path: 'outputs/test-probe-summary.md', includes: ['Accepted facts'] },
+      ],
+      failureMode: 'emit no invented facts; write a clear report if data is insufficient',
+      nonGoals: ['connector/sensor integration'],
+    }),
+  );
   const fakeBin = path.join(dir, 'bin');
   fs.mkdirSync(fakeBin, { recursive: true });
   const fakeOpencode = path.join(fakeBin, 'opencode');
@@ -735,9 +763,16 @@ test('propose is implemented, probed, evaluated and lignified in one cycle witho
       '#!/usr/bin/env node',
       "const fs = require('node:fs');",
       "const path = require('node:path');",
-      "fs.mkdirSync(path.dirname(process.env.FAKE_CANDIDATE_TARGET), { recursive: true });",
-      "fs.copyFileSync(process.env.FAKE_CANDIDATE_SOURCE, process.env.FAKE_CANDIDATE_TARGET);",
-      'console.log("implemented");',
+      "const prompt = process.argv.slice(2).join(' ');",
+      "if (/specification refinement unit/i.test(prompt)) {",
+      "  fs.mkdirSync(path.dirname(process.env.FAKE_SPEC_TARGET), { recursive: true });",
+      "  fs.copyFileSync(process.env.FAKE_SPEC_SOURCE, process.env.FAKE_SPEC_TARGET);",
+      '  console.log("specified");',
+      '} else {',
+      "  fs.mkdirSync(path.dirname(process.env.FAKE_CANDIDATE_TARGET), { recursive: true });",
+      "  fs.copyFileSync(process.env.FAKE_CANDIDATE_SOURCE, process.env.FAKE_CANDIDATE_TARGET);",
+      '  console.log("implemented");',
+      '}',
     ].join('\n'),
   );
   fs.chmodSync(fakeOpencode, 0o755);
@@ -755,6 +790,8 @@ test('propose is implemented, probed, evaluated and lignified in one cycle witho
       PATH: `${fakeBin}:${process.env.PATH}`,
       FAKE_CANDIDATE_SOURCE: fakeSource,
       FAKE_CANDIDATE_TARGET: path.join(stateDir, 'candidates/test-probe-summary.mjs'),
+      FAKE_SPEC_SOURCE: fakeSpecSource,
+      FAKE_SPEC_TARGET: path.join(stateDir, 'specs/test-probe-summary.json'),
     };
     const steer = await runSteerAsync(stateDir, env);
     assert.equal(steer.status, 0, steer.stderr);
@@ -787,9 +824,19 @@ test('propose is implemented, probed, evaluated and lignified in one cycle witho
     const seed = JSON.parse(seedAfter);
     assert.equal(seed.candidates, undefined);
     const events = fs.readFileSync(path.join(stateDir, 'events.jsonl'), 'utf8');
+    assert.match(events, /spec_validated/);
     assert.match(events, /candidate_proposed/);
     assert.match(events, /candidate_implemented/);
+    assert.match(events, /verification_completed/);
     assert.match(events, /shoot_lignified/);
+    assert.ok(fs.existsSync(path.join(stateDir, 'specs/test-probe-summary.json')));
+    assert.ok(fs.existsSync(path.join(stateDir, 'specs/test-probe-summary.md')));
+    const handoff = readJson(path.join(repoRoot, '.flora/handoff/implementation.json'));
+    assert.equal(handoff.proposalId, 'test-probe-summary');
+    assert.equal(handoff.spec.proposalId, 'test-probe-summary');
+    assert.ok(Array.isArray(handoff.spec.acceptance) && handoff.spec.acceptance.length > 0);
+    assert.ok(path.isAbsolute(handoff.paths.specFile));
+    assert.ok(fs.existsSync(handoff.paths.specFile));
   } finally {
     server.close();
     fs.rmSync(dir, { recursive: true, force: true });
@@ -891,6 +938,31 @@ test('human task creation, completion, feedback facts, and same-flow lignificati
       expectedValue: 'First human-gated exposure',
     }),
   );
+  fs.mkdirSync(path.join(stateDir, 'specs'), { recursive: true });
+  fs.writeFileSync(
+    path.join(stateDir, 'specs/linkedin-progress-post.json'),
+    JSON.stringify({
+      proposalId: 'linkedin-progress-post',
+      feasible: true,
+      kind: 'leaf',
+      implementation: 'human',
+      value: {
+        recipient: 'LinkedIn audience and the organism feedback loop',
+        endToEndFlow: 'human task created -> human posts -> permalink + metrics returned -> perception facts -> steering feedback',
+        whyItMatters: 'first human-gated exposure and response data',
+      },
+      deliverable: {
+        type: 'human_task',
+        files: [],
+        integration: ['state/tasks queue', 'human connector feedback facts'],
+      },
+      scope: { in: ['create LinkedIn post task'], out: ['automated LinkedIn browsing'] },
+      permissions: { writes: [], network: [] },
+      acceptance: [{ id: 'A1', type: 'human_task_open', platform: 'linkedin' }],
+      failureMode: 'remain open and report until a human completes it',
+      nonGoals: ['bot automation of LinkedIn'],
+    }),
+  );
   try {
     const created = runLifecycle(stateDir);
     assert.equal(created.status, 0, created.stderr);
@@ -948,6 +1020,72 @@ test('human task creation, completion, feedback facts, and same-flow lignificati
     assert.equal(moduleRecord.implementation, 'human');
     assert.equal(moduleRecord.platform, 'linkedin');
     assert.ok(fs.existsSync(path.join(stateDir, 'modules/linkedin-progress-post/task.json')));
+  } finally {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('refinement rejects a report-only artifact for a root capability', () => {
+  const dir = tempState();
+  const stateDir = path.join(dir, 'state');
+  fs.mkdirSync(path.join(stateDir, 'decisions'), { recursive: true });
+  fs.mkdirSync(path.join(stateDir, 'specs'), { recursive: true });
+  fs.writeFileSync(
+    path.join(stateDir, 'decisions/latest.json'),
+    JSON.stringify({
+      id: 'decision-root-report',
+      action: 'propose',
+      reason: 'capture engagement',
+      proposal: {
+        id: 'root-report',
+        title: 'Root report',
+        description: 'Report on engagement without a connector.',
+        kind: 'root',
+        implementation: 'code',
+        expectedSignal: 'engagement data',
+      },
+    }),
+  );
+  fs.writeFileSync(
+    path.join(stateDir, 'specs/root-report.json'),
+    JSON.stringify({
+      proposalId: 'root-report',
+      feasible: true,
+      kind: 'root',
+      implementation: 'code',
+      value: {
+        recipient: 'organism',
+        endToEndFlow: 'facts -> report',
+        whyItMatters: 'claims root sensing',
+      },
+      deliverable: { type: 'artifact', files: ['outputs/root-report.md'], integration: ['report only'] },
+      scope: { in: ['write report'] },
+      permissions: { writes: ['outputs/root-report.md'], network: [] },
+      acceptance: [{ id: 'A1', type: 'artifact_exists', path: 'outputs/root-report.md' }],
+      failureMode: 'none',
+    }),
+  );
+  try {
+    const result = spawnSync(
+      'node',
+      [
+        'mechanism/growth/refinement/validate-spec.mjs',
+        '--state-dir',
+        stateDir,
+        '--seed-dir',
+        'seeds/flora',
+      ],
+      { cwd: repoRoot, encoding: 'utf8' },
+    );
+    assert.equal(result.status, 0, result.stderr);
+    const out = JSON.parse(result.stdout);
+    assert.equal(out.ok, false);
+    assert.equal(out.feasible, false);
+    assert.match(out.error, /root growth needs a real end-to-end integration/);
+    const proposal = readJson(path.join(stateDir, 'proposals/root-report.json'));
+    assert.equal(proposal.status, 'refinement_rejected');
+    const lessons = fs.readFileSync(path.join(stateDir, 'memory/lessons.jsonl'), 'utf8');
+    assert.match(lessons, /root growth needs a real end-to-end integration/);
   } finally {
     fs.rmSync(dir, { recursive: true, force: true });
   }

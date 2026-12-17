@@ -11,8 +11,7 @@ import {
   writeJson,
 } from '../../runtime/lib/store.mjs';
 
-const here = path.dirname(fileURLToPath(import.meta.url));
-const repoRoot = path.resolve(here, '../../..');
+const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const { args } = parseArgs();
 const stateDir = args['state-dir'] || 'organisms/target/state';
 const p = ensureState(stateDir);
@@ -24,9 +23,28 @@ if (!proposal || !/^[a-z0-9][a-z0-9-]{1,47}$/.test(String(proposal.id || ''))) {
 }
 const id = String(proposal.id);
 const sourcePath = path.join(p.candidates, `${id}.mjs`);
-const sourcePathForPrompt = path.relative(repoRoot, sourcePath).split(path.sep).join('/');
-const stateDirForPrompt = path.relative(repoRoot, p.root).split(path.sep).join('/') || '.';
+const specFile = args['spec-file']
+  ? path.resolve(repoRoot, String(args['spec-file']))
+  : path.join(p.root, 'specs', `${id}.json`);
+if (!fs.existsSync(specFile)) {
+  console.error(`refined spec missing; cannot implement: ${specFile}`);
+  process.exit(2);
+}
+const spec = readJson(specFile, null);
+if (!spec || spec.feasible !== true) {
+  console.error(`refined spec is invalid or infeasible: ${specFile}`);
+  process.exit(2);
+}
+if (spec.proposalId !== id) {
+  console.error(`refined spec proposal mismatch: expected ${id}, got ${spec.proposalId}`);
+  process.exit(2);
+}
+if (!Array.isArray(spec.acceptance) || !spec.acceptance.length) {
+  console.error(`refined spec has no acceptance criteria: ${specFile}`);
+  process.exit(2);
+}
 const reason = String(decision.reason || '');
+const specFileRepoRelative = path.relative(repoRoot, specFile).split(path.sep).join('/');
 
 const proposalRecord = {
   ...proposal,
@@ -36,6 +54,7 @@ const proposalRecord = {
   expectedValue: decision.expectedValue || decision.steering?.llm?.validated?.expectedValue || null,
   confidence: decision.steering?.llm?.validated?.confidence ?? null,
   source: decision.steering?.llm?.model || decision.steering?.source || 'unknown',
+  specFile: specFileRepoRelative,
 };
 writeJson(path.join(p.proposals, `${id}.json`), proposalRecord);
 appendEvent(p.root, 'candidate_proposed', {
@@ -44,36 +63,21 @@ appendEvent(p.root, 'candidate_proposed', {
   reason,
 });
 
-const prompt = [
-  'You are the growth implementation unit of a Digital Flora organism.',
-  'Implement the approved proposal as a self-contained Node.js ESM candidate script.',
-  '',
-  'Proposal:',
-  `- id: ${id}`,
-  `- title: ${proposal.title || id}`,
-  `- description: ${proposal.description || ''}`,
-  `- hypothesis: ${proposal.hypothesis || ''}`,
-  `- expectedArtifact: ${proposal.expectedArtifact || ''}`,
-  `- kind: ${proposal.kind || 'leaf'}`,
-  `- implementation: ${proposal.implementation || 'agent'}`,
-  `- platform: ${proposal.platform || 'n/a'}`,
-  `- expectedSignal: ${proposal.expectedSignal || ''}`,
-  '',
-  `Create exactly one new file: ${sourcePathForPrompt}`,
-  'Do not modify any other file. Do not commit. Do not create extra files.',
-  '',
-  'Candidate contract:',
-  `- Invoked as: node entry.mjs --state-dir <path> (default ${stateDirForPrompt})`,
-  '- Allowed imports: node:fs and node:path only.',
-  '- State layout under --state-dir: memory/facts.jsonl (fields: text, source, confidence, tags), memory/inferences.jsonl, memory/lessons.jsonl, proposals/*.json, modules/*.json, public/progress.json, public/digest.md, outputs/.',
-  `- Write the main artifact under <state-dir>/outputs/${id}.md (or .json), creating directories if needed.`,
-  '- Print one JSON line to stdout: {"ok":true,"output":"<path>",...}.',
-  '- Hard rules: no network, no child_process, no eval/new Function, no dynamic import/require, no appendFile; never write outside <state-dir>; only write under <state-dir>/outputs/; never write memory/, proposals/, or lessons/ (only perception writes facts); never modify seeds/ or mechanism/; no external side effects or posting.',
-  '- Be truthful and provenance-grounded: read facts.jsonl at runtime and quote sources; do not invent facts. If there is not enough data, write a clear report saying so.',
-  '- Keep it simple, deterministic, and inspectable (under ~200 lines).',
-  '- Verify with node --check on the new file. Do not execute it against the live state; the lifecycle runner will run it.',
-  '',
-  `Live state directory: ${p.root}`,
-].join('\n');
-
-process.stdout.write(prompt);
+const handoffFile = path.join(repoRoot, '.flora', 'handoff', 'implementation.json');
+writeJson(handoffFile, {
+  proposalId: id,
+  proposal,
+  reason,
+  spec,
+  paths: {
+    repoRoot,
+    stateDir: p.root,
+    specFile,
+    specFileRelative: `specs/${id}.json`,
+    candidateSource: sourcePath,
+    candidateSourceRelative: `candidates/${id}.mjs`,
+    outputDir: path.join(p.root, 'outputs'),
+    outputRelative: `outputs/${id}.md`,
+  },
+});
+process.stdout.write('ready');

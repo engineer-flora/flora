@@ -3,6 +3,7 @@ input state_dir: text = "organisms/target/state"
 input seed_dir: text = "seeds/flora"
 
 use "../implementation/implement.ash"
+use "../refinement/refine.ash"
 
 type GrowthAction = "probe" | "run" | "lignify" | "abscise" | "propose" | "wait"
 
@@ -46,6 +47,12 @@ interface Thresholds {
   minRuns: number
 }
 
+interface VerificationResult {
+  ok: bool
+  passed: bool
+  error: text
+}
+
 code read-decision(state_dir: text) -> DecisionView {
   run "node mechanism/growth/lifecycle/actions/read-decision.mjs --state-dir {state_dir}"
 }
@@ -56,6 +63,10 @@ code lease-action(state_dir: text, seed_dir: text, action: text) -> LeaseView {
 
 code create-human-task(state_dir: text, seed_dir: text) -> ActionResult {
   run "node mechanism/growth/human/create.mjs --state-dir {state_dir} --seed-dir {seed_dir}"
+}
+
+code verify-capability(state_dir: text, seed_dir: text, shoot_id: text) -> VerificationResult {
+  run "node mechanism/growth/refinement/verify.mjs --state-dir {state_dir} --seed-dir {seed_dir} --shoot-id {shoot_id}"
 }
 
 code wait-action(state_dir: text, seed_dir: text, reason: text) -> ActionResult {
@@ -111,19 +122,38 @@ flow run-abscise(state_dir: text, seed_dir: text, decision: DecisionView) -> Act
 }
 
 flow run-proposal(state_dir: text, seed_dir: text) -> ActionResult {
+  lease = lease-action(state_dir, seed_dir, "propose")
+  if not lease.ok: return wait-action(state_dir, seed_dir, "budget-denied")
   decision = read-decision(state_dir)
+  refined = refine(state_dir, seed_dir)
+  if not refined.ok {
+    return { action: "propose", ok: false, status: "refinement_failed", shootId: "", candidateId: "", moduleId: "", reason: refined.error }
+  }
+  if not refined.feasible {
+    return { action: "propose", ok: false, status: "refinement_rejected", shootId: "", candidateId: "", moduleId: "", reason: refined.error }
+  }
   if decision.proposalImplementation is "human" {
-    return create-human-task(state_dir, seed_dir)
+    created = create-human-task(state_dir, seed_dir)
+    if not created.ok { return created }
+    verified-human = verify-capability(state_dir, seed_dir, created.shootId)
+    if not verified-human.ok {
+      pruned-human = abscise-action(state_dir, seed_dir, created.shootId, verified-human.error)
+      return { action: "propose", ok: false, status: pruned-human.status, shootId: pruned-human.shootId, candidateId: pruned-human.candidateId, moduleId: "", reason: pruned-human.reason }
+    }
+    return created
   } else {
-    lease = lease-action(state_dir, seed_dir, "propose")
-    if not lease.ok: return wait-action(state_dir, seed_dir, "budget-denied")
-    impl = implement(state_dir, seed_dir)
+    impl = implement(state_dir, seed_dir, refined.specFile)
     if not impl.ok:
       return { action: "propose", ok: false, status: "implementation_failed", shootId: "", candidateId: "", moduleId: "", reason: impl.error }
     shoot = probe-candidate(state_dir, seed_dir, impl.candidateId)
     if not shoot.ok {
       pruned-failed = abscise-action(state_dir, seed_dir, shoot.shootId, "implemented candidate run failed")
       return { action: "propose", ok: false, status: pruned-failed.status, shootId: pruned-failed.shootId, candidateId: pruned-failed.candidateId, moduleId: "", reason: pruned-failed.reason }
+    }
+    verified = verify-capability(state_dir, seed_dir, shoot.shootId)
+    if not verified.ok {
+      pruned-verify = abscise-action(state_dir, seed_dir, shoot.shootId, verified.error)
+      return { action: "propose", ok: false, status: pruned-verify.status, shootId: pruned-verify.shootId, candidateId: pruned-verify.candidateId, moduleId: "", reason: pruned-verify.reason }
     }
     evaluation = evaluate-shoot(state_dir, seed_dir, shoot.shootId)
     thresholds = read-thresholds(seed_dir)

@@ -7,3 +7,4 @@ organisms/target/state/
 ash.log
 telemetry.jsonl
 .gh-config/
+.flora/

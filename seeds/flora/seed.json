@@ -137,5 +137,6 @@
       "approve"
     ],
     "feedback": "Completed human tasks must return the permalink and any likes, dislikes, comments, views, or other response metrics so perception records them as provenance-tagged facts."
-  }
+  },
+  "core_principle": "Every designed feature must aim to deliver end-to-end value to a real recipient or feedback loop \u2014 not a toy piece, report-shaped placeholder, or dangling code artifact. If it cannot be wired end-to-end and verified, do not grow it."
 }

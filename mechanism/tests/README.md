@@ -22,3 +22,5 @@ Coverage:
 - Abscission: failed tender shoot recycled into lessons
 - Growth arenas: root/leaf/ops deficits passed to steering; ops definition and human policy in seed
 - Human tasks: gated-platform enforcement, task completion, feedback facts, and human-shoot lignification
+- Refinement/spec gate: structured end-to-end spec required; report-only root/ops capabilities rejected before implementation
+- Acceptance verification gate: artifact/human-task checks run before evaluation

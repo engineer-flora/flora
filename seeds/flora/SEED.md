@@ -6,6 +6,9 @@ This note turns the vision in `vision.md` into a bounded seed: what the organism
 
 ## 1. Thesis: the target loop
 
+> **Core principle:** every designed feature must aim to deliver end-to-end value to a real recipient or feedback loop — not a toy piece, report-shaped placeholder, or dangling code artifact. If it cannot be wired end-to-end and verified, do not grow it.
+
+
 The `flora` seed grows a **public, self-operating digital organism**: one that metabolizes real-world signals, publishes what it learns, invites support, and reports its own growth in the open.
 
 The first bounded loop is:
@@ -64,6 +67,8 @@ Platforms that are hostile to automation (LinkedIn, Reddit, YouTube, etc.) use a
 Human tasks live in `state/tasks/` and are completed with the returned permalink plus response metrics (likes, dislikes, comments, views, followers). Completed tasks feed back through the human connector as provenance-tagged facts, so published posts and videos become new sensors: engagement and audience response inform the next growth cycle.
 
 Evaluators and motivators are **genotype**: gardener-owned, versioned, and locked by hash. The growing mechanism may read them and be judged by them, but it never rewrites them.
+
+Before implementation, an approved proposal is refined into a frozen end-to-end spec with verifiable acceptance criteria. Verification is deterministic and hard-gated: a shoot that fails acceptance cannot lignify. Report-only artifacts cannot satisfy root or ops growth; those arenas require real connector sensing or operational wiring, and otherwise refinement marks the proposal infeasible instead of producing a dangling capability.
 
 Steering is a pluggable agentic unit inside coded gates: the engine owns evaluator thresholds, allowed actions, schema validation, budget lease/settle, and fallback, while a steering unit proposes choices from allowed actions. The current unit is a tournament: several proposals are generated through different motivator lenses, validated, then ranked by a judge; a one-shot LLM unit remains available via config, and stronger models or debate agents can replace it without changing the engine. State is passed as untrusted data (never instructions). `wait` is never offered as a choice; when no candidate remains, steering proposes the next shoot instead. A `propose` decision is handed straight to growth in the same cycle: the implementation step writes the candidate into the organism store (never into the frozen seed), probes it, evaluates it, and lignifies or abscises it before the cycle closes. Single fixed moves skip the LLM entirely. If the unit is unavailable, invalid, or over budget, steering falls back to the coded policy; kernel limits and evaluator thresholds remain authoritative.
 
