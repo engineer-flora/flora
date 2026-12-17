@@ -61,6 +61,37 @@ const DONATE_LINKS = [
   { amount: 10, url: 'https://donate.stripe.com/eVq28s7TQ2AN6j5fnA4F202' },
 ];
 
+const STAY_TUNED = [
+  {
+    label: 'Bluesky',
+    handle: '@flora-sarl.bsky.social',
+    note: 'API-managed posts, progress notes, and responses from the running organism.',
+    href: 'https://bsky.app/profile/flora-sarl.bsky.social',
+    tag: 'API-managed',
+  },
+  {
+    label: 'Medium',
+    handle: '@digital_flora',
+    note: 'Long-form essays and protocol notes. Feed monitored by the organism.',
+    href: 'https://medium.com/@digital_flora',
+    tag: 'RSS monitored',
+  },
+  {
+    label: 'YouTube',
+    handle: '@digital-flora',
+    note: 'Story episodes and visual essays as they are rendered.',
+    href: 'https://www.youtube.com/@digital-flora',
+    tag: 'RSS monitored',
+  },
+  {
+    label: 'GitHub',
+    handle: 'engineer-flora/flora',
+    note: 'Source, specs, and the growth loop in the open.',
+    href: 'https://github.com/engineer-flora/flora',
+    tag: 'API-managed',
+  },
+];
+
 const goals = [
   {
     title: 'Build a prototype',
@@ -274,6 +305,44 @@ const goals = [
                 {goal.title}
               </h3>
               <p class="mt-2 text-[0.96rem] leading-relaxed text-muted">{goal.body}</p>
+            </a>
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="border-t border-line/80">
+    <div class="container-page py-20">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+          <p class="eyebrow">Stay tuned</p>
+          <h2 class="mt-3 font-serif text-[clamp(1.9rem,3.6vw,2.8rem)] font-medium leading-tight tracking-tight">
+            Follow the organism where APIs can follow.
+          </h2>
+        </div>
+        <p class="max-w-md text-[0.95rem] leading-relaxed text-muted">
+          These surfaces are readable or manageable through APIs and feeds — the channels the organism can actually sense and operate.
+        </p>
+      </div>
+      <div class="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {
+          STAY_TUNED.map((account) => (
+            <a
+              href={account.href}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="group flex flex-col rounded-2xl border border-line bg-card/70 p-6 no-underline transition-colors hover:border-moss hover:bg-card"
+            >
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-mono text-[0.66rem] uppercase tracking-[0.12em] text-moss">{account.label}</span>
+                <span class="rounded-full border border-line px-2 py-0.5 font-mono text-[0.58rem] uppercase tracking-[0.08em] text-muted">
+                  {account.tag}
+                </span>
+              </div>
+              <span class="mt-4 font-serif text-xl font-semibold text-ink group-hover:text-moss-deep">{account.handle}</span>
+              <span class="mt-2 text-[0.92rem] leading-relaxed text-muted">{account.note}</span>
+              <span class="mt-5 font-mono text-[0.64rem] uppercase tracking-[0.1em] text-moss">Open ↗</span>
             </a>
           ))
         }
