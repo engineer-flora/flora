@@ -71,7 +71,7 @@
     "tournament": {
       "proposers": 3,
       "proposer_temperature": 0.6,
-      "proposer_max_tokens": 450,
+      "proposer_max_tokens": 2000,
       "judge_temperature": 0.1,
       "judge_max_tokens": 8000,
       "judge_model": "deepseek-v4-pro"
