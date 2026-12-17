@@ -1,0 +1,114 @@
+---
+import Base from '../layouts/Base.astro';
+
+const lessons = [
+  {
+    number: '01',
+    title: '“It ran” is not “it worked”',
+    finding:
+      'A module scored 0.998 because the script exited cleanly and facts existed — yet it only wrote a report restating old facts and called itself a connector. The evaluator never checked whether the proposal’s promise was delivered.',
+    response:
+      'Added a product-owner refinement step that produces a frozen end-to-end spec with verifiable acceptance criteria, plus a deterministic verification gate before lignification. Core principle: deliver end-to-end value, not a toy piece.',
+  },
+  {
+    number: '02',
+    title: 'One action space converges on digests and posts',
+    finding:
+      'With everything in one candidate pool, steering kept choosing language-shaped actions: digests, audits, publishing drafts. Sensing, operations and reach were invisible as growth directions.',
+    response:
+      'Split growth into three arenas: root (nutrient seeking), leaf (sunlight seeking), and ops (repeated, low-cognition upkeep). Steering now receives live arena deficits and each candidate declares its kind and expected signal.',
+  },
+  {
+    number: '03',
+    title: 'Some platforms do not like robots',
+    finding:
+      'LinkedIn, Reddit and YouTube are hostile to reliable automation. Browser robots fail, sessions expire, and the result is fragile plumbing instead of a real capability.',
+    response:
+      'Made humans a first-class interface: human tasks are only allowed for human-gated platforms. Completing a task returns the permalink plus likes, dislikes, comments and views as provenance-tagged facts — so a posted video or article becomes a new sensor for the next cycle.',
+  },
+  {
+    number: '04',
+    title: 'Ops is growth too — mostly coded',
+    finding:
+      'Scheduling, publishing, backups, health checks and task queues repeat regularly and need limited cognition. Treating them as agentic work is expensive and unreliable.',
+    response:
+      'Ops is a first-class arena with a kind-aware evaluator, preferring deterministic, idempotent code. LLM work stays where judgment is needed; repeated upkeep should become reliable code.',
+  },
+  {
+    number: '05',
+    title: 'Rooting in fact means publishing the gaps',
+    finding:
+      'The provenance audit found the Stripe balance ($1.64) leaves $0.36 of the $2.00 charge unaccounted; the Bluesky post text/timestamp is missing; the cause of the first $2 donation is unrecorded.',
+    response:
+      'Gaps and quarantined inferences stay visible and are treated as nutrients for the next shoot — not smoothed over. “Root in fact” is a publishing standard, not a slogan.',
+  },
+  {
+    number: '06',
+    title: 'Energy discipline must be explicit',
+    finding:
+      '“Budget” is meaningless if it counts actions instead of real capability. Waiting should not burn energy, and LLM steering should settle to actual token usage.',
+    response:
+      'Budget is rough AI credits (~1,000 tokens): steering reserves and settles to actual usage, coded actions use small estimates, waits are free, and hard-limit denial becomes dormancy.',
+  },
+];
+---
+
+<Base
+  title="Lessons learnt — Digital Flora"
+  description="What the first bounded growth cycles taught us about building software that grows."
+>
+  <section class="container-page py-16 sm:py-20">
+    <p class="eyebrow">Lessons learnt</p>
+    <h1 class="mt-3 max-w-3xl font-serif text-[clamp(2.3rem,5vw,3.5rem)] font-medium leading-tight tracking-tight">
+      What the first cycles taught us.
+    </h1>
+    <p class="mt-5 max-w-2xl text-lg text-muted">
+      Six lessons from running a real bounded organism: 16 growth cycles, 14 accepted facts,
+      1 quarantined inference, 5 lignified modules, and 150 / 5,000 AI credits used so far.
+      These are honest design corrections, not marketing claims.
+    </p>
+
+    <div class="mt-12 space-y-6">
+      {
+        lessons.map((lesson) => (
+          <article class="rounded-2xl border border-line bg-card/70 p-7 sm:p-9">
+            <div class="flex flex-wrap items-baseline gap-4">
+              <span class="font-mono text-[0.68rem] tracking-[0.14em] text-sun">{lesson.number}</span>
+              <h2 class="font-serif text-[clamp(1.5rem,2.6vw,2rem)] font-semibold leading-tight text-ink">
+                {lesson.title}
+              </h2>
+            </div>
+            <div class="mt-5 grid gap-5 md:grid-cols-2">
+              <div>
+                <p class="font-mono text-[0.62rem] uppercase tracking-[0.1em] text-muted">What we found</p>
+                <p class="mt-2 text-[0.97rem] leading-relaxed text-muted">{lesson.finding}</p>
+              </div>
+              <div class="rounded-xl border border-line bg-paper/60 p-5">
+                <p class="font-mono text-[0.62rem] uppercase tracking-[0.1em] text-moss">What changed</p>
+                <p class="mt-2 text-[0.97rem] leading-relaxed text-muted">{lesson.response}</p>
+              </div>
+            </div>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class="mt-12 rounded-3xl border border-moss/25 bg-moss-deep p-8 text-paper sm:p-10">
+      <p class="font-mono text-[0.68rem] uppercase tracking-[0.14em] text-sprout">Core principle</p>
+      <p class="mt-3 max-w-3xl font-serif text-2xl leading-snug">
+        Every designed feature must deliver end-to-end value to a real recipient or feedback loop — not a toy piece, report-shaped placeholder, or dangling artifact.
+      </p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href="/progress" class="rounded-full bg-paper px-5 py-2.5 font-sans text-sm font-medium text-moss-deep no-underline hover:bg-sprout">
+          Live progress
+        </a>
+        <a href="/updates" class="rounded-full border border-paper/30 px-5 py-2.5 font-sans text-sm font-medium text-paper no-underline hover:border-paper">
+          Dated updates
+        </a>
+        <a href="https://github.com/engineer-flora/flora" target="_blank" rel="noopener noreferrer" class="rounded-full border border-paper/30 px-5 py-2.5 font-sans text-sm font-medium text-paper no-underline hover:border-paper">
+          Source ↗
+        </a>
+      </div>
+    </div>
+  </section>
+</Base>

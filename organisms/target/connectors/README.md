@@ -27,7 +27,7 @@ Rules:
 
 - `stripe.mjs` — Stripe live balance/account/charges summary (`stripe_api_key` in repo `.env`)
 - `donations.mjs` — public donation feed totals/recent public support (`api.flora.sarl/api/donations`)
-- `bluesky.mjs` — public profile metrics via AT Protocol public API
+- `bluesky.mjs` — public profile metrics plus per-post engagement (likes, reposts, replies, quotes, URLs) via the AT Protocol public API; emits summary and per-post facts with `external-response` / `engagement` tags
 - `medium.mjs` — Medium RSS published stories
 - `youtube.mjs` — YouTube channel RSS uploaded videos
 - `reddit.mjs` — scaffolded public JSON connector; disabled because server IP gets HTTP 403 (can be replaced with browser snapshot or enabled from a residential network)
